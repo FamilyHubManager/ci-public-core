@@ -1,0 +1,162 @@
+name: Validate public Node project
+
+on:
+  workflow_dispatch:
+    inputs:
+      repository:
+        description: Allowlisted public upstream repository
+        type: string
+        default: ghostfolio/ghostfolio
+      commit:
+        description: Allowlisted full upstream commit SHA
+        type: string
+        default: ae9588b1ac94e1f12126259f34cd452b158bb909
+  workflow_call:
+    inputs:
+      repository:
+        type: string
+        default: ghostfolio/ghostfolio
+      commit:
+        type: string
+        default: ae9588b1ac94e1f12126259f34cd452b158bb909
+
+permissions: {}
+
+jobs:
+  policy:
+    name: Verify public source policy
+    if: ${{ toJSON(github.event.repository.private) == 'false' && github.event.repository.visibility == 'public' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      repository: ${{ steps.verify.outputs.repository }}
+      commit: ${{ steps.verify.outputs.commit }}
+      node_version: ${{ steps.verify.outputs.node_version }}
+    steps:
+      - name: Validate source and public repository visibility
+        id: verify
+        env:
+          REQUESTED_REPOSITORY: ${{ inputs.repository }}
+          REQUESTED_COMMIT: ${{ inputs.commit }}
+          CALLER_PRIVATE: ${{ toJSON(github.event.repository.private) }}
+          CALLER_VISIBILITY: ${{ github.event.repository.visibility }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import urllib.request
+
+          # Only reviewed, immutable public upstream revisions are executable.
+          ALLOWED = {
+              ("ghostfolio/ghostfolio", "ae9588b1ac94e1f12126259f34cd452b158bb909"): "22.23.2",
+          }
+
+          def api(path):
+              request = urllib.request.Request(
+                  "https://api.github.com/" + path,
+                  headers={"Accept": "application/vnd.github+json", "User-Agent": "public-node-ci"},
+              )
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  return json.load(response)
+
+          def public_repository(name):
+              if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", name):
+                  raise ValueError("Invalid repository identifier")
+              metadata = api("repos/" + name)
+              if (metadata.get("visibility") != "public"
+                      or metadata.get("private") is not False
+                      or metadata.get("full_name") != name):
+                  raise ValueError("Repository must be public and match the requested identity")
+              return metadata
+
+          def verify():
+              repository = os.environ.get("REQUESTED_REPOSITORY", "")
+              commit = os.environ.get("REQUESTED_COMMIT", "")
+              if (repository, commit) not in ALLOWED:
+                  raise ValueError("Source repository and full commit must be allowlisted")
+              if (os.environ.get("GITHUB_SERVER_URL") != "https://github.com"
+                      or os.environ.get("CALLER_PRIVATE") != "false"
+                      or os.environ.get("CALLER_VISIBILITY") != "public"):
+                  raise ValueError("A public GitHub repository must initiate validation")
+              public_repository(os.environ.get("GITHUB_REPOSITORY", ""))
+              upstream = public_repository(repository)
+              if upstream.get("default_branch") != "main":
+                  raise ValueError("Unexpected upstream default branch")
+              comparison = api(f"repos/{repository}/compare/{commit}...main")
+              if (comparison.get("status") not in {"ahead", "identical"}
+                      or comparison.get("merge_base_commit", {}).get("sha") != commit
+                      or comparison.get("behind_by") != 0):
+                  raise ValueError("Pinned commit is not an ancestor of public upstream main")
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                  print(f"repository={repository}", file=output)
+                  print(f"commit={commit}", file=output)
+                  print(f"node_version={ALLOWED[(repository, commit)]}", file=output)
+
+          if __name__ == "__main__":
+              try:
+                  verify()
+              except (ValueError, KeyError, OSError):
+                  raise SystemExit("Source policy verification failed") from None
+          PY
+
+  validate:
+    name: ${{ matrix.check }}
+    if: ${{ toJSON(github.event.repository.private) == 'false' && github.event.repository.visibility == 'public' }}
+    needs: policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        check:
+          - lint
+          - format
+          - test
+          - production
+    defaults:
+      run:
+        shell: bash
+    env:
+      CI: 'true'
+      HUSKY: '0'
+      NX_DAEMON: 'false'
+      NX_NO_CLOUD: 'true'
+    steps:
+      - name: Fetch clean pinned public upstream source
+        env:
+          UPSTREAM_REPOSITORY: ${{ needs.policy.outputs.repository }}
+          UPSTREAM_COMMIT: ${{ needs.policy.outputs.commit }}
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_CONFIG_NOSYSTEM: '1'
+          GIT_CONFIG_GLOBAL: /dev/null
+        run: |
+          set -euo pipefail
+          git init upstream
+          git -C upstream -c credential.helper= fetch --depth=1 \
+            "https://github.com/$UPSTREAM_REPOSITORY.git" "$UPSTREAM_COMMIT"
+          git -C upstream checkout --detach FETCH_HEAD
+          test "$(git -C upstream rev-parse HEAD)" = "$UPSTREAM_COMMIT"
+          test -z "$(git -C upstream status --porcelain)"
+      - name: Set up Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ needs.policy.outputs.node_version }}
+          package-manager-cache: false
+          token: ''
+      - name: Install locked dependencies
+        working-directory: upstream
+        run: npm ci --no-audit --no-fund
+      - name: Run validation
+        working-directory: upstream
+        env:
+          CHECK: ${{ matrix.check }}
+        run: |
+          case "$CHECK" in
+            lint) npm run lint ;;
+            format) npm run format:check -- --all ;;
+            test) npm test ;;
+            production) npm run build:production ;;
+            *) exit 1 ;;
+          esac
+
