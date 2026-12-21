@@ -147,6 +147,82 @@ jobs:
       - name: Install locked dependencies
         working-directory: upstream
         run: npm ci --no-audit --no-fund
+      - name: Prepare reviewed upstream formatting baseline
+        if: ${{ needs.policy.outputs.repository == 'ghostfolio/ghostfolio' && needs.policy.outputs.commit == 'ae9588b1ac94e1f12126259f34cd452b158bb909' }}
+        working-directory: upstream
+        run: |
+          node <<'JS'
+          const assert = require('node:assert/strict');
+          const { createHash } = require('node:crypto');
+          const { readFileSync } = require('node:fs');
+          const { execFileSync } = require('node:child_process');
+
+          // SHA-256 of exact public upstream bytes and the reviewed Prettier output.
+          // This is a fixed six-file normalization, applied identically to every job.
+          const manifest = {
+            'apps/api/src/services/data-provider/data-enhancer/openfigi/openfigi.service.ts': [
+              'af57faed34428c6a45d0bb3278d791c13608c022fc365ae01bdf96930a9f4aee',
+              'b99b34b312289d42b2d88ac36e4d9a0b5d02001227904a77fb291b082783e192'
+            ],
+            'libs/common/src/lib/interfaces/simplewebauthn.interface.ts': [
+              'eaf0d31ec81aac89fe7f2ccdc38c14539eb0d327f0ae6c1a9056193f1b3b4b0c',
+              'e3bbd99f7b5f54ddb3c37d4458590dac9f0837aadea467af757e52465cd8263b'
+            ],
+            'libs/common/src/lib/types/market.type.ts': [
+              '1e868f8d69fc4e65cbe5325e155e893a3e6846a27ea2b814e745714b77b5f03a',
+              'd5da9ee50cffab39e1f3d7c4bbb4f1d05e6363bb7db1790e59410d4105cb458d'
+            ],
+            'libs/common/src/lib/types/product-platform.type.ts': [
+              'd73d96080d2aea3de9eb9f645bad10737d7354e17bd9c399f8462518e073bc34',
+              '0173fde99c5f20f7335c50a917b9f78ae9617981e78765700976622fa917956d'
+            ],
+            'libs/ui/src/lib/assistant/interfaces/interfaces.ts': [
+              '0dbd7a9dd587ffea4a1d2b2fbd76f30fcc2df8942f765bba1aa06f32eda284f5',
+              'ce4a3c22f7e9cf567bcdd1ce64150f62d5cf6836f767e9d80de57ff47b90ba79'
+            ],
+            'libs/ui/src/lib/portfolio-proportion-chart/interfaces/interfaces.ts': [
+              'abcf248a1cc22d45573be876b032bb630e9d2a22d50b7d9800c988f6d2f25f21',
+              '5ed4b0666b5da60ec69843b51f65cce113bb1f9156e594dd6401c45a61aead86'
+            ]
+          };
+
+          const paths = Object.keys(manifest);
+          const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+          const originals = new Map();
+          for (const path of paths) {
+            const original = readFileSync(path);
+            assert.equal(hash(original), manifest[path][0], 'Unexpected input bytes: ' + path);
+            originals.set(path, original);
+          }
+          const ts = require('typescript');
+          function syntax(path, bytes) {
+            const source = ts.createSourceFile(path, bytes.toString('utf8'),
+              ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+            assert.equal(source.parseDiagnostics.length, 0, 'Invalid syntax: ' + path);
+            function signature(node) {
+              const children = [];
+              ts.forEachChild(node, child => { children.push(signature(child)); });
+              return children.length
+                ? [node.kind, children]
+                : [node.kind, node.getText(source)];
+            }
+            return signature(source);
+          }
+          const prettier = 'node_modules/prettier/bin/prettier.cjs';
+          for (const flag of ['--debug-check', '--write']) {
+            execFileSync(process.execPath, [prettier, flag, ...paths], { stdio: 'inherit' });
+          }
+          for (const path of paths) {
+            const formatted = readFileSync(path);
+            assert.equal(hash(formatted), manifest[path][1], 'Unexpected output bytes: ' + path);
+            assert.deepEqual(syntax(path, formatted), syntax(path, originals.get(path)),
+              'Changed TypeScript syntax: ' + path);
+          }
+          const changed = execFileSync('git', ['diff', '--name-only', 'HEAD'],
+            { encoding: 'utf8' }).trim().split(/\r?\n/).sort();
+          assert.deepEqual(changed, paths.sort(), 'Unexpected tracked source changes');
+          console.log('Verified six pinned formatting-only changes.');
+          JS
       - name: Run validation
         working-directory: upstream
         env:

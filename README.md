@@ -10,7 +10,7 @@ The workflow uses no repository credentials, cache, artifact publication, deploy
 
 To add another upstream, review its public source and lockfile, select a full commit on its public upstream main, record the supported Node version in the allowlist and confirm the project scripts used by the four validation jobs are compatible. Adapt the fixed commands explicitly if needed. Do not accept arbitrary repositories, branches or shell commands at dispatch time.
 
-Local policy tests (Python 3 and PyYAML) and workflow lint:
+Local policy tests (Python 3, PyYAML and Node.js) and workflow lint:
 
 ```sh
 python -m unittest discover -s tests
@@ -18,3 +18,9 @@ actionlint .github/workflows/validate.yml
 ```
 
 These checks do not install upstream dependencies or perform the upstream build.
+
+### Reviewed formatting preparation for the initial upstream
+
+At this exact public commit, full-tree Nx formatting finds six upstream TypeScript files using the previous line layout for type unions or a multiline conditional. Before any of the four checks, the workflow verifies the six original SHA-256 byte hashes, runs the lockfile-installed Prettier debug check, formats only those paths, verifies six reviewed output SHA-256 hashes and compares TypeScript syntax trees. It also checks that the tracked diff contains exactly those six paths. The original source is fetched anonymously in each job, and these identical ephemeral formatting changes are never uploaded or committed.
+
+The format job still runs the complete `npm run format:check -- --all` after preparation. Every failed preparation assertion or full-tree check fails the job. A new approved upstream revision needs its own review, and this six-file preparation is specific to the existing pinned revision.

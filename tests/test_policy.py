@@ -1,4 +1,6 @@
 import os
+import re
+import subprocess
 from pathlib import Path
 import tempfile
 import unittest
@@ -108,6 +110,41 @@ class PolicyTests(unittest.TestCase):
                     "&& github.event.repository.visibility == 'public' }}")
         for job in self.jobs.values():
             self.assertEqual(job["if"], expected)
+
+    def test_reviewed_format_preparation_applies_to_every_check(self):
+        steps = self.jobs["validate"]["steps"]
+        names = [step["name"] for step in steps]
+        preparation = names.index("Prepare reviewed upstream formatting baseline")
+        self.assertLess(names.index("Install locked dependencies"), preparation)
+        self.assertLess(preparation, names.index("Run validation"))
+        self.assertNotIn("matrix", steps[preparation]["if"])
+        self.assertIn(SHA, steps[preparation]["if"])
+        self.assertIn("npm run format:check -- --all", steps[-1]["run"])
+
+        script = steps[preparation]["run"]
+        entries = re.findall(r"'([^']+\.ts)': \[\s*'([a-f0-9]{64})',\s*'([a-f0-9]{64})'",
+                             script)
+        self.assertEqual(len(entries), 6)
+        self.assertEqual(len({entry[0] for entry in entries}), 6)
+        self.assertTrue(all(original != formatted
+                            for _, original, formatted in entries))
+        self.assertIn("'--debug-check', '--write'", script)
+        self.assertIn("assert.deepEqual(syntax", script)
+
+    def test_format_preparation_rejects_tampered_bytes_before_formatting(self):
+        step = next(step for step in self.jobs["validate"]["steps"]
+                    if step["name"] == "Prepare reviewed upstream formatting baseline")
+        script = step["run"].split("node <<'JS'\n", 1)[1].rsplit("\nJS", 1)[0]
+        first_path = re.search(r"'([^']+\.ts)':", script).group(1)
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary) / first_path
+            source.parent.mkdir(parents=True)
+            source.write_bytes(b"synthetic tampered file")
+            result = subprocess.run(["node"], input=script, text=True, cwd=temporary,
+                                    capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Unexpected input bytes", result.stderr)
+            self.assertEqual(source.read_bytes(), b"synthetic tampered file")
 
     def test_standard_runner_and_independent_checks(self):
         for job in self.jobs.values():
