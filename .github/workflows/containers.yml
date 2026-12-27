@@ -50,7 +50,7 @@ jobs:
           /usr/bin/python3 -B -m unittest discover -s career-ops
           /usr/bin/python3 -B -m unittest discover -s containers
   suite:
-    name: Container shard ${{ matrix.shard }}/8
+    name: Container shard ${{ matrix.shard }}/8 (${{ matrix.identity }})
     needs: policy
     if: github.event.repository.private == false && github.event.repository.visibility == 'public' && github.repository == 'FamilyHubManager/ci-public-core'
     runs-on: ubuntu-latest
@@ -58,7 +58,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [2, 3, 4, 5, 6, 7, 8]
+        identity: [all]
+        include:
+          - {shard: 1, identity: '0'}
+          - {shard: 1, identity: '1000'}
+          - {shard: 1, identity: '1990'}
     env:
       GIT_TERMINAL_PROMPT: '0'
       GIT_CONFIG_GLOBAL: /dev/null
@@ -81,4 +86,4 @@ jobs:
           git -C toolkit show "$GITHUB_SHA:containers/Dockerfile" > Dockerfile
       - name: Build once and test each identity in a separate container
         shell: bash
-        run: bash run.sh "${{ matrix.shard }}"
+        run: bash run.sh "${{ matrix.shard }}" "${{ matrix.identity }}"
