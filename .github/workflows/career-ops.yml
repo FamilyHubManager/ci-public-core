@@ -35,6 +35,19 @@ jobs:
                   or diff["merge_base_commit"]["sha"] != revision):
               raise SystemExit("Release is outside public main history")
           PY
+      - name: Test release policy and lock
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_NOSYSTEM: '1'
+        run: |
+          set -euo pipefail
+          git init -q toolkit
+          git -C toolkit -c credential.helper= fetch --no-tags --depth=1 https://github.com/FamilyHubManager/ci-public-core.git "$GITHUB_SHA"
+          git -C toolkit checkout --detach FETCH_HEAD
+          test "$(git -C toolkit rev-parse HEAD)" = "$GITHUB_SHA"
+          cd toolkit
+          /usr/bin/python3 -B -m unittest discover -s career-ops
   suite:
     name: Release suite ${{ matrix.shard }}/8
     needs: policy
