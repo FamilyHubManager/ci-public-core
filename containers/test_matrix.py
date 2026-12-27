@@ -32,5 +32,7 @@ class Matrix(unittest.TestCase):
         image = (root / 'containers/Dockerfile').read_text()
         self.assertRegex(image, r'^FROM node:24-bookworm@sha256:[a-f0-9]{64}\n')
         self.assertIn('npm ci --ignore-scripts', image)
-        self.assertIn('playwright install chrome', image)
+        self.assertIn('google-chrome-stable_159.0.8154.112-1_amd64.deb', image)
+        self.assertIn('41145cd1d7b45a1e6138cb5dd57af3ceadd500693c011638c9befc8be8cede84', image)
+        self.assertLess(image.index('sha256sum -c -'), image.index('apt-get install'))
         self.assertIn('--build-arg "SHARD=$1"', script)
