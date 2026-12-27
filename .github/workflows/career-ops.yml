@@ -1,0 +1,91 @@
+name: Public Career Ops release tests
+on:
+  pull_request:
+    paths: ['.github/workflows/career-ops.yml', 'career-ops/**']
+  push:
+    branches: [main]
+    paths: ['.github/workflows/career-ops.yml', 'career-ops/**']
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: public-release-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  policy:
+    if: github.event.repository.private == false && github.event.repository.visibility == 'public' && github.repository == 'FamilyHubManager/ci-public-core'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify public identities and ancestry anonymously
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request
+          def get(path):
+              with urllib.request.urlopen("https://api.github.com/repos/" + path, timeout=20) as response:
+                  return json.load(response)
+          source = "career-ops-hq/career-ops"
+          revision = "22a615dd3907d924bbb2995dbe76f64056a73f2e"
+          for name in (source, "FamilyHubManager/ci-public-core"):
+              repo = get(name)
+              if (repo["private"] is not False or repo["visibility"] != "public" or
+                      repo["full_name"] != name or repo["default_branch"] != "main"):
+                  raise SystemExit("Unexpected public project")
+          diff = get(source + "/compare/" + revision + "...main?per_page=1")
+          if (diff["status"] not in ("ahead", "identical") or diff["behind_by"] != 0
+                  or diff["merge_base_commit"]["sha"] != revision):
+              raise SystemExit("Release is outside public main history")
+          PY
+      - name: Test release policy and lock
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_NOSYSTEM: '1'
+        run: |
+          set -euo pipefail
+          git init -q toolkit
+          git -C toolkit -c credential.helper= fetch --no-tags --depth=1 https://github.com/FamilyHubManager/ci-public-core.git "$GITHUB_SHA"
+          git -C toolkit checkout --detach FETCH_HEAD
+          test "$(git -C toolkit rev-parse HEAD)" = "$GITHUB_SHA"
+          cd toolkit
+          /usr/bin/python3 -B -m unittest discover -s career-ops
+  suite:
+    name: Release suite ${{ matrix.shard }}/8
+    needs: policy
+    if: github.event.repository.private == false && github.event.repository.visibility == 'public' && github.repository == 'FamilyHubManager/ci-public-core'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    env:
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_GLOBAL: /dev/null
+      GIT_CONFIG_NOSYSTEM: '1'
+    steps:
+      - name: Fetch immutable public source and dependency lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          revision=22a615dd3907d924bbb2995dbe76f64056a73f2e
+          git init -q upstream
+          git -C upstream -c credential.helper= fetch --no-tags --depth=1 https://github.com/career-ops-hq/career-ops.git "$revision"
+          git -C upstream checkout --detach FETCH_HEAD
+          test "$(git -C upstream rev-parse HEAD)" = "$revision"
+          test "$(git -C upstream rev-parse 'HEAD^{tree}')" = a50003e49c835c217508ebf36693bdbb1e224f0b
+          git init -q toolkit
+          git -C toolkit -c credential.helper= fetch --no-tags --depth=1 https://github.com/FamilyHubManager/ci-public-core.git "$GITHUB_SHA"
+          git -C toolkit show "$GITHUB_SHA:career-ops/package-lock.json" > upstream/package-lock.json
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+          token: ''
+      - name: Test release shard
+        working-directory: upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          node -e "for (const [k,p] of Object.entries(require('./package-lock.json').packages)) if (k && (!p.resolved?.startsWith('https://registry.npmjs.org/') || !p.integrity?.startsWith('sha512-'))) process.exit(1)"
+          npm ci --ignore-scripts --no-fund --no-audit
+          node test-all.mjs --quick --shard "${{ matrix.shard }}/8"
