@@ -10,6 +10,8 @@ class Matrix(unittest.TestCase):
         text = (root / '.github/workflows/containers.yml').read_text()
         cfg = yaml.safe_load(text)
         self.assertEqual(cfg['permissions'], {})
+        for event in ('pull_request', 'push'):
+            self.assertIn('career-ops/package-lock.json', cfg[True][event]['paths'])
         for job in cfg['jobs'].values():
             self.assertEqual(job['runs-on'], 'ubuntu-latest')
             self.assertIn('repository.private == false', job['if'])
