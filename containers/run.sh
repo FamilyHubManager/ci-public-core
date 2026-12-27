@@ -4,7 +4,7 @@ set -euo pipefail
 # The build context consists exclusively of the public revision and release lock.
 # Include the public Git snapshot for repository contract tests.
 printf 'node_modules\n' > Dockerfile.dockerignore
-docker build --file Dockerfile --tag release-tests upstream
+docker build --build-arg "SHARD=$1" --file Dockerfile --tag release-tests upstream
 case "$1/$2" in
   1/0|1/1000|1/1990) users=("$2"); workers=4 ;;
   [2-8]/all) users=(0 1000 1990); workers=2 ;;
