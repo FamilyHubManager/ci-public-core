@@ -113,6 +113,7 @@
     "tests/liveness-applications-closed-question.test.mjs": "1419efc4ea276a9b75de3cd32f5ff01fe8ef913825ccc77ce1b91019b6b8d1c8",
     "liveness-core.mjs": "e2320d550cde4134411e8943edffcb8e44bb73f9368ae509742cfca03288c0ed",
     "tracker-parse.mjs": "a8e76252a9a89d99b2218e84c6cd7dc202533703b3c3450683647d8681312ff6",
+    "tracker-aliases.json": "0b82ad1f0a11ca9f5ba552610ba8436629ce8288729d58ca6f7b89109eccafd5",
     "lib/scan-history-columns.mjs": "a83f4cc68e57eda28654ee3eb07772cff530a5ddf946546afc5b21d20aa83053",
     "lib/tsv-formula-escape.mjs": "40a0e1e65c8b64cdc7f50bb88642db17812f35c9f4f714a6ff0c0ee6e015a0cd"
   },
@@ -120,6 +121,7 @@
     "tests/liveness-eightfold-closed.test.mjs": "a56d446da60ae1374488f8c3f975013e018b13a449ee40312739eed4cd2c7d55",
     "liveness-core.mjs": "e2320d550cde4134411e8943edffcb8e44bb73f9368ae509742cfca03288c0ed",
     "tracker-parse.mjs": "a8e76252a9a89d99b2218e84c6cd7dc202533703b3c3450683647d8681312ff6",
+    "tracker-aliases.json": "0b82ad1f0a11ca9f5ba552610ba8436629ce8288729d58ca6f7b89109eccafd5",
     "lib/scan-history-columns.mjs": "a83f4cc68e57eda28654ee3eb07772cff530a5ddf946546afc5b21d20aa83053",
     "lib/tsv-formula-escape.mjs": "40a0e1e65c8b64cdc7f50bb88642db17812f35c9f4f714a6ff0c0ee6e015a0cd"
   },
@@ -127,6 +129,7 @@
     "tests/liveness-jobnotfound-url.test.mjs": "e7b5ebac1ac7e736ba7f657ce3097f13e88240ed4057d90cb51e75c66d42dd32",
     "liveness-core.mjs": "e2320d550cde4134411e8943edffcb8e44bb73f9368ae509742cfca03288c0ed",
     "tracker-parse.mjs": "a8e76252a9a89d99b2218e84c6cd7dc202533703b3c3450683647d8681312ff6",
+    "tracker-aliases.json": "0b82ad1f0a11ca9f5ba552610ba8436629ce8288729d58ca6f7b89109eccafd5",
     "lib/scan-history-columns.mjs": "a83f4cc68e57eda28654ee3eb07772cff530a5ddf946546afc5b21d20aa83053",
     "lib/tsv-formula-escape.mjs": "40a0e1e65c8b64cdc7f50bb88642db17812f35c9f4f714a6ff0c0ee6e015a0cd"
   },
@@ -175,7 +178,8 @@
   },
   "tests/tracker-parse-score.test.mjs": {
     "tests/tracker-parse-score.test.mjs": "63a65ed963b6d57f825e59c5794cbc4951fdcae13c321173efb7dbe0b738d34f",
-    "tracker-parse.mjs": "a8e76252a9a89d99b2218e84c6cd7dc202533703b3c3450683647d8681312ff6"
+    "tracker-parse.mjs": "a8e76252a9a89d99b2218e84c6cd7dc202533703b3c3450683647d8681312ff6",
+    "tracker-aliases.json": "0b82ad1f0a11ca9f5ba552610ba8436629ce8288729d58ca6f7b89109eccafd5"
   },
   "tests/verify-ats-entity-keywords.test.mjs": {
     "tests/verify-ats-entity-keywords.test.mjs": "663261e343dfe9f58a8ad31ede59cca59dc3591076615a345cf5759824411a21",

@@ -13,7 +13,7 @@ def stage(upstream, target, manifest):
         if test not in inputs or not re.fullmatch(r'tests/[\w-]+\.test\.mjs', test):
             raise ValueError('Invalid unit')
         for name, digest in inputs.items():
-            if 'plugin' in name.lower() or not re.fullmatch(r'(?:[\w-]+/)*[\w-]+(?:\.test)?\.(?:mjs|md|tex)', name):
+            if 'plugin' in name.lower() or name != 'tracker-aliases.json' and not re.fullmatch(r'(?:[\w-]+/)*[\w-]+(?:\.test)?\.(?:mjs|md|tex)', name):
                 raise ValueError('Invalid source')
             src = upstream / name
             if src.resolve() != upstream.resolve() / name or not src.is_file():

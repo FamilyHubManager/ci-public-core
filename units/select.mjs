@@ -15,7 +15,14 @@ function add(name, inputs, execute = true, seen = new Set()) {
   for (const dep of new SourceTextModule(code).dependencySpecifiers) {
     if (/^(?:node:)?(?:assert(?:\/strict)?|test|crypto|util|url|path|os|buffer|events|string_decoder|stream|timers(?:\/promises)?)$/.test(dep)) continue;
     if (/^(?:node:)?fs(?:\/promises)?$/.test(dep)) {
-      if (!name.startsWith('tests/')) continue;
+      // These specific pinned tests use pure exports. The parser also
+      // loads its alias table at module initialization.
+      if (name === 'tracker-parse.mjs') {
+        add('tracker-aliases.json', inputs, false);
+        continue;
+      }
+      if (['lib/is-main-module.mjs', 'lib/output-names.mjs', 'verify-ats.mjs'].includes(name)) continue;
+      if (!name.startsWith('tests/')) throw Error(name);
       const imports = [...code.matchAll(/import\s*\{\s*readFileSync,?\s*\}\s*from\s*['"]node:fs['"]/g)];
       if (imports.length !== 1 || code.split('node:fs').length !== 2) throw Error(name);
       const reads = [...code.matchAll(/\breadFileSync\s*\(\s*(?:join|resolve)\(\s*(?:ROOT|root|REPO_ROOT)\s*,\s*((?:['"][\w./-]+['"]\s*,?\s*)+)\)/g)];
