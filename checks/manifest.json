@@ -1,0 +1,331 @@
+{
+  "tests/apply-mode-tailored-cv.test.mjs": {
+    "passed": 24,
+    "inputs": {
+      "modes/apply.md": "e49239750f7498982f27fcc84817aea78d6804a900a99a8aa2c76f56ed77a31b",
+      "tests/apply-mode-tailored-cv.test.mjs": "eb083533b8c36b27f8cd1a7de3f33e17f1e6addcf069ee2565786db9aa32f565",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444"
+    }
+  },
+  "tests/claude-web-setup-docs.test.mjs": {
+    "passed": 7,
+    "inputs": {
+      "docs/SETUP.md": "e7998310279944d738e5122b13c868430aabd42bd1f7c57ed5d216d72674ba08",
+      "tests/claude-web-setup-docs.test.mjs": "8a01bacc2e1c0b2c3339140a02032cca3b95645f94efc604c0fb86ddd10efd69",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444"
+    }
+  },
+  "tests/context-budget.test.mjs": {
+    "passed": 58,
+    "inputs": {
+      "lib/context-budget.mjs": "4698b68ea485f55a8e769fb479daa5a0495d3139a25120027f3851598bde29cb",
+      "modes/_shared.md": "4e725b3428759e9779164e38f80b157f6608ce2016e9ed72fd5d7dbb561e3b6e",
+      "tests/context-budget.test.mjs": "f93db8bdf4169ac2674ccbbaa46a7a871d0646c2f210a2e917dd85e2e8d5258c",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444"
+    }
+  },
+  "tests/contributing-owner-paths.test.mjs": {
+    "passed": 6,
+    "inputs": {
+      ".github/CODEOWNERS": "515e198571d4cdc8db6d3f8ec5cf8a93a29714a29cec01c167809e0c0f4a3c9e",
+      ".github/PULL_REQUEST_TEMPLATE.md": "f3f893f5d9a81c85b17724af20e9eb4d1db479a9b3971cbd99a1036a0ae7aea1",
+      ".github/copilot-instructions.md": "7a51549231bebfd60c2c8e04232ff586ba761110ad1a4e340355c737c4d56ec2",
+      ".github/workflows/welcome.yml": "5830fbe59b69163b6220b76308e90da9e36e6a12a3205b26712cc9184626e537",
+      "AGENTS.md": "a0283b3d99573f048cffadb2b550ef038d854f4d9a8e4bb8a41adcd996707ead",
+      "CONTRIBUTING.md": "c1272a03de31273af54856a1423a27a49316a2a6c4878df9369fab71d73d5ba2",
+      "tests/contributing-owner-paths.test.mjs": "38e033f8041cd15878431b9cd25add2b9065461f6e13dbe1d483090f40af22d4",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444"
+    }
+  },
+  "tests/cv-visual-apt-update.test.mjs": {
+    "passed": 15,
+    "inputs": {
+      "tests/cv-visual-apt-update.test.mjs": "6b59f4004c91e53b2e00e067d1a320d2f9f7cdcb84c51aa72e1b388ccf76208d",
+      "tests/cv-visual/Dockerfile": "e21f9741a2a1bb4f14ae36a2564dd8d439fdf1bbf3357cd00af63e2f4984e153",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444"
+    }
+  },
+  "tests/cv-visual-image-pin.test.mjs": {
+    "passed": 5,
+    "inputs": {
+      "package.json": "1d20d5ec795de95cf9de801634f56032404885f3cf0a0ac329d40203aca17dc0",
+      "tests/cv-visual-image-pin.test.mjs": "b2975a91ffa34a854b48ad7db15f59302a0f8120396965545cf59511d9d7c49f",
+      "tests/cv-visual/Dockerfile": "e21f9741a2a1bb4f14ae36a2564dd8d439fdf1bbf3357cd00af63e2f4984e153",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444"
+    }
+  },
+  "tests/debrief-rerun-order.test.mjs": {
+    "passed": 17,
+    "inputs": {
+      "interview-prep/sessions/README.md": "75996563cbf468ff73bccb11369db7e9f485b1486bd97844590827a511f79df5",
+      "modes/interview/debrief.md": "018c2f2a12b31dab97dc0989b59a6c154b91f986745b34c34d78f02d8c61817b",
+      "tests/debrief-rerun-order.test.mjs": "e429779d42aca7499b1a4352de7357dedc9367c139dc90a7cfd189554e627c4e",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444"
+    }
+  },
+  "tests/email-tailored-cv-source.test.mjs": {
+    "passed": 9,
+    "inputs": {
+      "modes/email.md": "8066a9c31ca80aa9789e4c606578534ba5cbe792873359148624e3abf3cd5cd1",
+      "tests/email-tailored-cv-source.test.mjs": "b912e410d0225f65be9a0bd350761f4ae867643589caa66b85611a58f081e6fb",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444"
+    }
+  },
+  "tests/expand-github-repo-list.test.mjs": {
+    "passed": 5,
+    "inputs": {
+      "modes/expand.md": "2a00bd989314cb62753ce90a6b017b89109bb6adf1a990b08a656a20ef6b452c",
+      "tests/expand-github-repo-list.test.mjs": "73fcbcfc9773ffa8531158b698b48555ea24ca5915c8e6a3712eea567da8cf93",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444"
+    }
+  },
+  "tests/expand-github-username.test.mjs": {
+    "passed": 10,
+    "inputs": {
+      "config/profile.example.yml": "f7c52d03416f78feb83e9caa8109a5fea3f47dbe2d357b5f3c742f1f07e984ee",
+      "modes/expand.md": "2a00bd989314cb62753ce90a6b017b89109bb6adf1a990b08a656a20ef6b452c",
+      "tests/expand-github-username.test.mjs": "c529d954d4800feded98af4959ffba9c08a7008396d8e2170c3d2e37668043d5",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444"
+    }
+  },
+  "tests/fingerprint-core.test.mjs": {
+    "passed": 11,
+    "inputs": {
+      "fingerprint-core.mjs": "668d42938d40e28a64258471397fe03810370a7807fee5de9cc19e1bdd81e5ad",
+      "tests/fingerprint-core.test.mjs": "5c7195114699a0274c6fbc9c6b8ccb2a9b6e05f315e39268afcde2f2dfba014f",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444",
+      "tracker-aliases.json": "0b82ad1f0a11ca9f5ba552610ba8436629ce8288729d58ca6f7b89109eccafd5",
+      "tracker-parse.mjs": "a8e76252a9a89d99b2218e84c6cd7dc202533703b3c3450683647d8681312ff6"
+    }
+  },
+  "tests/fixed-term-contract-disclosure.test.mjs": {
+    "passed": 13,
+    "inputs": {
+      "batch/batch-prompt.md": "c96cb927cdeb2b0bbee56032a38b7304c4062c5870de4c922a7673774e06913d",
+      "modes/apply.md": "e49239750f7498982f27fcc84817aea78d6804a900a99a8aa2c76f56ed77a31b",
+      "modes/oferta-signals/16-fixed-term-contract-disclosure.md": "b4d0647e5862fd204bb5814885898d0a8e28733591352892ea992c3ad5ec5e6b",
+      "modes/oferta.md": "09658a05b636d45c51a2eed813aec2bf6ca5915c8d3c1bd7659ff57901176f37",
+      "tests/fixed-term-contract-disclosure.test.mjs": "4d0aa1c5289f0f470c87d47d777787fbb23d0ade183f33ea0bd31b1fac269fa4",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444"
+    }
+  },
+  "tests/interview-plan-assignment-checklist.test.mjs": {
+    "passed": 11,
+    "inputs": {
+      "modes/interview/plan.md": "fd86a023c292b9457536a9cf58d6942fbf631f0720582fac5479dc710f45e71f",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444",
+      "tests/interview-plan-assignment-checklist.test.mjs": "a1442c1874c20d2f6f66a2bb9a3c4c4d98b8b604807143a6b194c5d4b80dffc4"
+    }
+  },
+  "tests/interview-redflag-practice-exclusion.test.mjs": {
+    "passed": 16,
+    "inputs": {
+      "modes/interview-redflag.md": "73fcaeb5a88e16447c6f03ccb7505bf53920bcb59d4d4797bbc43cb5e24b4976",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444",
+      "tests/interview-redflag-practice-exclusion.test.mjs": "463ba63dfacf7d9ef1748b75f3fc18e191e27fbe5b254ad8c49d4fe16bfbbf8b"
+    }
+  },
+  "tests/jsonc-parse.test.mjs": {
+    "passed": 19,
+    "inputs": {
+      "jsonc-parse.mjs": "624f0f2206ca19029990eb44f85868ab22e0ffa938be4b06728393309a0305c9",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444",
+      "tests/jsonc-parse.test.mjs": "c88f099b9ffe9f6bb3e49b93cd144a08da733ea69ae9cd1d023ad1fc286160c2"
+    }
+  },
+  "tests/liveness-core.test.mjs": {
+    "passed": 125,
+    "inputs": {
+      "check-liveness.mjs": "0b2707b600a4bca43e9c2f2b48ae05c29e8aa90256fc67b4f7e46e3819b7035a",
+      "lib/scan-history-columns.mjs": "a83f4cc68e57eda28654ee3eb07772cff530a5ddf946546afc5b21d20aa83053",
+      "lib/tsv-formula-escape.mjs": "40a0e1e65c8b64cdc7f50bb88642db17812f35c9f4f714a6ff0c0ee6e015a0cd",
+      "liveness-core.mjs": "e2320d550cde4134411e8943edffcb8e44bb73f9368ae509742cfca03288c0ed",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444",
+      "tests/liveness-core.test.mjs": "ef5bb374b2f6e8961edefe17aec43b1c45d069317fd9bd9b34011f11d09bb068",
+      "tracker-aliases.json": "0b82ad1f0a11ca9f5ba552610ba8436629ce8288729d58ca6f7b89109eccafd5",
+      "tracker-parse.mjs": "a8e76252a9a89d99b2218e84c6cd7dc202533703b3c3450683647d8681312ff6"
+    }
+  },
+  "tests/liveness-request-refused.test.mjs": {
+    "passed": 3,
+    "inputs": {
+      "lib/scan-history-columns.mjs": "a83f4cc68e57eda28654ee3eb07772cff530a5ddf946546afc5b21d20aa83053",
+      "lib/tsv-formula-escape.mjs": "40a0e1e65c8b64cdc7f50bb88642db17812f35c9f4f714a6ff0c0ee6e015a0cd",
+      "liveness-core.mjs": "e2320d550cde4134411e8943edffcb8e44bb73f9368ae509742cfca03288c0ed",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444",
+      "tests/liveness-request-refused.test.mjs": "a02e893d97967a504d1a0b83e7572338598beae136216b73892162a5a7219d0e",
+      "tracker-aliases.json": "0b82ad1f0a11ca9f5ba552610ba8436629ce8288729d58ca6f7b89109eccafd5",
+      "tracker-parse.mjs": "a8e76252a9a89d99b2218e84c6cd7dc202533703b3c3450683647d8681312ff6"
+    }
+  },
+  "tests/minimax-context-budget.test.mjs": {
+    "passed": 12,
+    "inputs": {
+      "lib/context-budget.mjs": "4698b68ea485f55a8e769fb479daa5a0495d3139a25120027f3851598bde29cb",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444",
+      "tests/minimax-context-budget.test.mjs": "fd1bed9e8f8781df941d6ea556ee7ee92f9e43346405a3ed637d2abdd9eafee9"
+    }
+  },
+  "tests/node-floor.test.mjs": {
+    "passed": 42,
+    "inputs": {
+      ".github/workflows/test.yml": "e9e66303a84805e9b7b54be193e505fc61e0b4341cf4ba446fafed77c3604b10",
+      "lib/node-floor.mjs": "3b3f426ed64dee587e06acead492d5e766be121fa72b03ef35ff4064d43b039d",
+      "package.json": "1d20d5ec795de95cf9de801634f56032404885f3cf0a0ac329d40203aca17dc0",
+      "scaffolder/package.json": "9820071c18dbc3a8fe3b92ec77aec56158f0a29a182d39cc1dca6e78ce2e78e5",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444",
+      "tests/node-floor.test.mjs": "58cfb93f06c7b0f1b5b21004cc5f749a8f3e5426bfaed9cf28fa19ecfa15fa4f",
+      "web/package-lock.json": "41c5eec338591f0b5268344ab1db0d7e9e6dd804de04746d65651bc8d2fc9d59",
+      "web/package.json": "0c1bbdcba317e3725716fcabb5b556e3afc7e1bd110ba2aed75567259c1a4027"
+    }
+  },
+  "tests/pipeline-output-format-parity.test.mjs": {
+    "passed": 5,
+    "inputs": {
+      "config/profile.example.yml": "f7c52d03416f78feb83e9caa8109a5fea3f47dbe2d357b5f3c742f1f07e984ee",
+      "modes/auto-pipeline.md": "cd09bebc38f003b89ad248d9fcfc4f655ecd2f35558231e1e5a2364ce6fb3328",
+      "modes/pipeline.md": "951e65a4285515e068bc458f2f3c6a454ec2d10ea17c4e454eacd1966129dc8e",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444",
+      "tests/pipeline-output-format-parity.test.mjs": "b0ae490fd6e890a4a64c2e76e57ce6eead995c75a7b8f443a81376430b10eaa8"
+    }
+  },
+  "tests/prompt-parity.test.mjs": {
+    "passed": 31,
+    "inputs": {
+      "batch/batch-prompt.md": "c96cb927cdeb2b0bbee56032a38b7304c4062c5870de4c922a7673774e06913d",
+      "modes/_shared.md": "4e725b3428759e9779164e38f80b157f6608ce2016e9ed72fd5d7dbb561e3b6e",
+      "modes/oferta.md": "09658a05b636d45c51a2eed813aec2bf6ca5915c8d3c1bd7659ff57901176f37",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444",
+      "tests/prompt-parity.test.mjs": "38f050a90edf9173e7a612b7bd334969559e6d0a15149befbb2dead3410e4502"
+    }
+  },
+  "tests/recruiter-identity-verification.test.mjs": {
+    "passed": 15,
+    "inputs": {
+      "batch/batch-prompt.md": "c96cb927cdeb2b0bbee56032a38b7304c4062c5870de4c922a7673774e06913d",
+      "modes/es/oferta.md": "c6bb31e4b19273cdf1fc4f952b7b53fb56f8ab8af3cd986170014f6a1a548480",
+      "modes/ja/kyujin.md": "a1aff9b10a8047e03f63bc3c3988e9b6c982050b0a791dd1034a884089a809ea",
+      "modes/oferta.md": "09658a05b636d45c51a2eed813aec2bf6ca5915c8d3c1bd7659ff57901176f37",
+      "modes/ru/oferta.md": "393e6163e825a4dfa4dc77497415927ce8e4a1c00338ba41c055b9111a086015",
+      "modes/tr/is-ilani.md": "d982f7974b0cd3c55eb4a3931d7feff41b10b9f7d8afd6e04ac19e4ca2c3d43f",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444",
+      "tests/recruiter-identity-verification.test.mjs": "169421c3de295da1740a50f873e79b4b7a5837d31860dd26d47e84cd4393719e"
+    }
+  },
+  "tests/role-matcher-short-acronyms.test.mjs": {
+    "passed": 14,
+    "inputs": {
+      "role-matcher.mjs": "db8a7a2c4a1b2e7bd0bc64a0aed34b5aa81dd5aadbb2312d9321e209c087e1e4",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444",
+      "tests/role-matcher-short-acronyms.test.mjs": "b0c1625aaa445d2900ba1df4ace7fc82017f4920571d45b97a56f3158f3797c4"
+    }
+  },
+  "tests/salary-text-nordic.test.mjs": {
+    "passed": 15,
+    "inputs": {
+      "providers/_salary-text.mjs": "53207400bd29a29cdf1d73fd20cf5b4ad0507240eb1b96e2b655b8380de7cf79",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444",
+      "tests/salary-text-nordic.test.mjs": "385afacde446c0a0afbd46af1f2037b27a4dba7b50bcc40ab5aba5928b9cb06a"
+    }
+  },
+  "tests/scan-history-doc-parity.test.mjs": {
+    "passed": 1,
+    "inputs": {
+      "lib/scan-history-columns.mjs": "a83f4cc68e57eda28654ee3eb07772cff530a5ddf946546afc5b21d20aa83053",
+      "lib/tsv-formula-escape.mjs": "40a0e1e65c8b64cdc7f50bb88642db17812f35c9f4f714a6ff0c0ee6e015a0cd",
+      "modes/scan.md": "3022864bac7b66beab8952a357f9fd8b8243c2912fbc739eba279fad37b35f70",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444",
+      "tests/scan-history-doc-parity.test.mjs": "76148667109178bc5be5cbd445997e410987593f99c7a2857636ef7d6041d9e0"
+    }
+  },
+  "tests/scan-history-parse-line.test.mjs": {
+    "passed": 6,
+    "inputs": {
+      "lib/scan-history-columns.mjs": "a83f4cc68e57eda28654ee3eb07772cff530a5ddf946546afc5b21d20aa83053",
+      "lib/tsv-formula-escape.mjs": "40a0e1e65c8b64cdc7f50bb88642db17812f35c9f4f714a6ff0c0ee6e015a0cd",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444",
+      "tests/scan-history-parse-line.test.mjs": "1ec7dcede1e40076698b200c682a8112558f3ba7d002fb8d990394fdde844acb"
+    }
+  },
+  "tests/set-status-lock-scope.test.mjs": {
+    "passed": 1,
+    "inputs": {
+      "set-status.mjs": "6d912d07f2b38c7f2859013384466c41b2cbc46fc9e33bb0720fd114d5824d0e",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444",
+      "tests/set-status-lock-scope.test.mjs": "e687e83e676540fa064fa93ac19cb7660fe0335fb79f58581a82f25c325eae5f"
+    }
+  },
+  "tests/skill-router-modes.test.mjs": {
+    "passed": 10,
+    "inputs": {
+      ".agents/skills/career-ops/SKILL.md": "a3a99a106e6773419ec37c2b3b7d48ec9f4c3537f5df8161b068decf80de7e79",
+      "AGENTS.md": "a0283b3d99573f048cffadb2b550ef038d854f4d9a8e4bb8a41adcd996707ead",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444",
+      "tests/skill-router-modes.test.mjs": "7a95229a389c8cfb5af79b032ddcec89aed8fda1086e6599089409e7118cb7de"
+    }
+  },
+  "tests/speculative-state.test.mjs": {
+    "passed": 6,
+    "inputs": {
+      "dedup-tracker.mjs": "ad700e816ac0945902994e6012c4224c5f0e15a6f6d67e88df3489be14927fff",
+      "merge-tracker.mjs": "3afda4a723daed13ed0cbacdb1defca74a36eb9c1c6aab6e107a979fa3a36143",
+      "modes/gambit.md": "8dd952c07afca7043db9a5777bfeeeafe387e18f100e06c6a2af21575741a9af",
+      "normalize-statuses.mjs": "8a198ba5982981de52a666cfd53e3dd226c3716a877271d9c403f4dd0ef2e376",
+      "templates/states.yml": "9e77cae3a4a5c7b4a5798ce66135fbb046eb4edf687eca9801a5a9d962d9509d",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444",
+      "tests/speculative-state.test.mjs": "db1183ab6b091134494a948540f99082d565415aecfe160604ef1b3cdf3454a6",
+      "verify-pipeline.mjs": "5c481320e3f19a27d9826078b4a46c695a3e4e1524077de82b8b9af860b0d069"
+    }
+  },
+  "tests/title-keywords-cjk-boundary.test.mjs": {
+    "passed": 4,
+    "inputs": {
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444",
+      "tests/title-keywords-cjk-boundary.test.mjs": "2f01836b2c15c9b168242da15f919e14225429e2f64ebf70e927793f4106038f",
+      "title-keywords.mjs": "b9aaf3b372de4d4b63ec171e309d2f756758227f3082682e0b788277fe50c51b"
+    }
+  },
+  "tests/title-recall-corpus.test.mjs": {
+    "passed": 4,
+    "inputs": {
+      "tests/fixtures/title-recall-corpus.json": "b18479d4073a53c2fb7dbbaf6e7c83309e702531af32c135183a66269a7121f4",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444",
+      "tests/title-recall-corpus.test.mjs": "da6833e17aea1555671fa7da56a301fca8d49293af43d71f02b3fa13721f7904",
+      "title-keywords.mjs": "b9aaf3b372de4d4b63ec171e309d2f756758227f3082682e0b788277fe50c51b"
+    }
+  },
+  "tests/tracker-links-parens.test.mjs": {
+    "passed": 4,
+    "inputs": {
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444",
+      "tests/tracker-links-parens.test.mjs": "771b04efbb655074db2ad778930f42328bd0281621bdaea67d08421f8daf0881",
+      "tracker-links.mjs": "f4d87172f1c5f34855b6635fa717c3f53f853ff04850d4e3b9aa14443028be63"
+    }
+  },
+  "tests/tracker-req-qualifier.test.mjs": {
+    "passed": 11,
+    "inputs": {
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444",
+      "tests/tracker-req-qualifier.test.mjs": "adda0a227c043180e6b796c7a8ec48213dd1e7f5352ad8a08b678127b607c16a",
+      "tracker-aliases.json": "0b82ad1f0a11ca9f5ba552610ba8436629ce8288729d58ca6f7b89109eccafd5",
+      "tracker-parse.mjs": "a8e76252a9a89d99b2218e84c6cd7dc202533703b3c3450683647d8681312ff6"
+    }
+  },
+  "tests/triage-weights.test.mjs": {
+    "passed": 4,
+    "inputs": {
+      "modes/triage.md": "966dbe2b47d1a9f113ea5452ae042cac7fa9ca701192ab3a14af9cde6239c695",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444",
+      "tests/triage-weights.test.mjs": "df2ae474991e51d771411353c86dffbd585e93b65aac7ce28a8a74eca097717f"
+    }
+  },
+  "tests/trust-validator.test.mjs": {
+    "passed": 116,
+    "inputs": {
+      "lib/ascii-fold.mjs": "c1a093e8722906c5030cc0571d9eb7cc96f65005a5df2446135c2255095a1e35",
+      "providers/_trust-validator.mjs": "487e00f439178d92e02cbeed3bd08b1ed6bf553a29cde559a79a4dfe32616c86",
+      "tests/helpers.mjs": "123eaa859fdb7036e684731d37fff6e4fcc1cca526cae8224ec39aa1ff521444",
+      "tests/trust-validator.test.mjs": "fd928feaf46e2282651058ffc91de46e97339672ba142162f795106f64b64093"
+    }
+  }
+}
