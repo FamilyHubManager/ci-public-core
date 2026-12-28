@@ -56,6 +56,8 @@ jobs:
           git -C upstream checkout --detach FETCH_HEAD
           test "$(git -C upstream rev-parse HEAD)" = "$revision"
           test "$(git -C upstream rev-parse 'HEAD^{tree}')" = a50003e49c835c217508ebf36693bdbb1e224f0b
+          curl --fail --silent --show-error --retry 3 https://raw.githubusercontent.com/FamilyHubManager/ci-public-core/66c87ec5c54f3453967cb2890d1a23c16d312c4d/career-ops/package-lock.json -o upstream/package-lock.json
+          echo "9145ff6ec2567a145035e7c81bde48210b74ab52550d9f748229af3791959475  upstream/package-lock.json" | sha256sum -c -
           docker build --platform linux/amd64 --tag release-tools upstream/tests/cv-visual
           docker run --rm --init --shm-size=1g --platform linux/amd64 \
             --volume "$PWD/upstream:/work" --volume /work/node_modules \
