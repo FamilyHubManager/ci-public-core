@@ -13,6 +13,9 @@ RUN set -eu; if [ "$SHARD" = 1 ]; then \
     /opt/google/chrome/chrome --version; \
     fi
 COPY . .
+RUN test "$(grep -Fc 'if (counts) absorbResults(counts, rel);' test-all.mjs)" = 1 && \
+    sed -i '/if (counts) absorbResults(counts, rel);/a\      if (import.meta.url === "file:///app/test-all.mjs") console.log("PUBLIC-COUNTS", rel, counts?.passed, counts?.failed, counts?.warnings, r.status, Boolean(r.timedOut));' test-all.mjs && \
+    node --check test-all.mjs
 RUN groupadd -g 1990 tester && useradd -u 1990 -g tester -m tester && \
     git config --system --add safe.directory /app && chgrp -R node /app && chmod -R g+rwX /app
 ENV CI=true
