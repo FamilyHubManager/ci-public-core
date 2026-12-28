@@ -83,7 +83,7 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
           path: .cache/release
-          key: public-22-${{ hashFiles('toolkit/trace/Dockerfile', 'toolkit/career-ops/package-lock.json', 'upstream/package.json') }}
+          key: public-22-v2-${{ hashFiles('toolkit/trace/Dockerfile', 'toolkit/career-ops/package-lock.json', 'upstream/package.json') }}
       - name: Collect candidates separately for three identities
         env:
           PART: ${{ matrix.shard }}
@@ -91,10 +91,18 @@ jobs:
           set -euo pipefail
           docker buildx create --use
           base=node:22-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+          cache=()
+          if [[ -s .cache/release/index.json ]]; then
+            cache+=(--cache-from type=local,src=.cache/release)
+          else
+            cache+=(--cache-to type=local,dest=.cache/next,mode=max)
+          fi
           docker buildx build --load --build-arg "BASE=$base" -f toolkit/trace/Dockerfile \
-            --cache-from type=local,src=.cache/release --cache-to type=local,dest=.cache/next,mode=max \
+            "${cache[@]}" \
             -t release-observer upstream
-          if [[ ! -d .cache/release ]]; then mv .cache/next .cache/release; fi
+          if [[ -s .cache/next/index.json ]]; then mv -T .cache/next .cache/release; fi
+          test -s .cache/release/index.json
+          du -sh .cache/release
           pids=()
           for uid in 0 1000 1990; do
             docker run --init --rm --user "$uid:$uid" --read-only --network none --cap-drop ALL \
