@@ -18,7 +18,7 @@ class Units(unittest.TestCase):
             self.assertIn('repository.private == false', job['if'])
             self.assertIn("repository.visibility == 'public'", job['if'])
         for flag in ('--network none', '--read-only', '--cap-drop ALL', 'target=/app,readonly',
-                     'pass 178', 'skipped 0', 'fail 0', '0 1000 1990'):
+                     'pass 258', 'skipped 0', 'fail 0', '0 1000 1990'):
             self.assertIn(flag, text)
         for word in ('secrets.', 'github.token', 'inputs.', 'upload-artifact', 'docker push'):
             self.assertNotIn(word, text)

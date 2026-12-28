@@ -94,7 +94,7 @@ jobs:
             echo "::group::UID $uid"
             cat "$uid.tap"
             echo "::endgroup::"
-            for check in "tests 178" "pass 178" "fail 0" "cancelled 0" "skipped 0" "todo 0"; do
+            for check in "tests 258" "pass 258" "fail 0" "cancelled 0" "skipped 0" "todo 0"; do
               test "$(grep -Fxc "# $check" "$uid.tap")" = 1 || rc=1
             done
           done
