@@ -37,12 +37,16 @@ def dependencies(lines):
 def observe(test):
     with tempfile.TemporaryDirectory() as tmp:
         log = Path(tmp, 'calls')
+        # Use the release's documented child sandbox. A separate native replay
+        # below owns a fresh data root and checks drift without tracing.
+        sandbox = Path(tmp, 'career-ops-test-data-observer')
+        sandbox.mkdir()
         try:
             p = subprocess.run(['timeout','35','strace','-qq','-f','-yy','-s','512',
                 '-e','trace=%file,getdents64','-o',str(log),'node','--test',
                 '--test-reporter=tap','--test-concurrency=1',test],
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=45,
-                env={**os.environ,'TMPDIR':tmp})
+                env={**os.environ,'TMPDIR':tmp,'CAREER_OPS_TEST_DATA_ROOT':str(sandbox)})
             if p.returncode or log.stat().st_size > 32*1024*1024:
                 return None
             if not re.search(rb'^# pass [1-9]\d*$',p.stdout,re.M) or any(
@@ -53,6 +57,15 @@ def observe(test):
             with log.open(errors='replace') as lines:
                 inputs = dependencies(lines)
             if inputs and test in inputs:
+                if 'tests/helpers.mjs' in inputs:
+                    replay = subprocess.run(['timeout','35','node','--test','--test-reporter=tap',test],
+                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=45,
+                        env={**os.environ,'TMPDIR':tmp})
+                    if replay.returncode or any(mark in replay.stdout for mark in
+                        ('⚠'.encode(),'❌'.encode(),b'# SKIP',b'# TODO')):
+                        return None
+                    if not re.search(rb'^# pass [1-9]\d*$',replay.stdout,re.M):
+                        return None
                 return [test, inputs]
         except (OSError,subprocess.TimeoutExpired):
             return None
