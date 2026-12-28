@@ -1,0 +1,80 @@
+name: Public rendering and browser tests
+on:
+  pull_request:
+    paths: ['.github/workflows/rendering.yml']
+  push:
+    branches: [main]
+    paths: ['.github/workflows/rendering.yml']
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: public-rendering-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  policy:
+    if: github.event.repository.private == false && github.event.repository.visibility == 'public' && github.repository == 'FamilyHubManager/ci-public-core'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify public identities and ancestry anonymously
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request
+          def get(path):
+              with urllib.request.urlopen("https://api.github.com/repos/" + path, timeout=20) as response:
+                  return json.load(response)
+          source = "career-ops-hq/career-ops"
+          revision = "22a615dd3907d924bbb2995dbe76f64056a73f2e"
+          for name in (source, "FamilyHubManager/ci-public-core"):
+              repo = get(name)
+              if (repo["private"] is not False or repo["visibility"] != "public" or
+                      repo["full_name"] != name or repo["default_branch"] != "main"):
+                  raise SystemExit("Unexpected public project")
+          diff = get(source + "/compare/" + revision + "...main?per_page=1")
+          if (diff["status"] not in ("ahead", "identical") or diff["behind_by"] != 0
+                  or diff["merge_base_commit"]["sha"] != revision):
+              raise SystemExit("Release is outside public main history")
+          PY
+  suite:
+    name: Browser and document tools
+    needs: policy
+    if: github.event.repository.private == false && github.event.repository.visibility == 'public' && github.repository == 'FamilyHubManager/ci-public-core'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_GLOBAL: /dev/null
+      GIT_CONFIG_NOSYSTEM: '1'
+    steps:
+      - name: Fetch the immutable public source and run tool-dependent suites
+        shell: bash
+        run: |
+          set -euo pipefail
+          revision=22a615dd3907d924bbb2995dbe76f64056a73f2e
+          git init -q upstream
+          git -C upstream -c credential.helper= fetch --no-tags --depth=1 https://github.com/career-ops-hq/career-ops.git "$revision"
+          git -C upstream checkout --detach FETCH_HEAD
+          test "$(git -C upstream rev-parse HEAD)" = "$revision"
+          test "$(git -C upstream rev-parse 'HEAD^{tree}')" = a50003e49c835c217508ebf36693bdbb1e224f0b
+          docker build --platform linux/amd64 --tag release-tools upstream/tests/cv-visual
+          docker run --rm --init --shm-size=1g --platform linux/amd64 \
+            --volume "$PWD/upstream:/work" --volume /work/node_modules \
+            --env CAREER_OPS_REQUIRE_BROWSER=1 --env CAREER_OPS_REQUIRE_LATEX=1 \
+            release-tools bash -euo pipefail -c '
+              npm ci --no-fund --no-audit --ignore-scripts
+              node tests/application-artifacts.test.mjs | tee /tmp/artifacts.log
+              grep -Fq "CLI validation failures exit cleanly without a stack trace" /tmp/artifacts.log
+              node install-latex-engine.mjs
+              for suite in browser-extract-content-root browser-extract-page-title \
+                liveness-browser-custom-buttons liveness-browser-own-apply-link \
+                cv-header-title-pdf-text latex-compile; do
+                node --input-type=module -e "
+                  import {results} from \"./tests/helpers.mjs\";
+                  await import(\"./tests/\" + process.argv.at(-1) + \".test.mjs\");
+                  const {passed,failed,warnings} = results();
+                  if (!(passed > 0) || failed !== 0 || warnings !== 0) throw Error(\"Missing tool evidence\");
+                  console.log(\"verified\",process.argv.at(-1),passed);
+                " "$suite" | tee /tmp/result.log
+                grep -q "^verified $suite " /tmp/result.log
+              done
+            '
