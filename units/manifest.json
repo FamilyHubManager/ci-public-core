@@ -8,6 +8,16 @@
     "lib/ascii-fold.mjs": "c1a093e8722906c5030cc0571d9eb7cc96f65005a5df2446135c2255095a1e35",
     "providers/_trust-validator.mjs": "487e00f439178d92e02cbeed3bd08b1ed6bf553a29cde559a79a4dfe32616c86"
   },
+  "tests/audit-ats-check-scope.test.mjs": {
+    "tests/audit-ats-check-scope.test.mjs": "e102003263c0b44e9f7d8efc99669f33b1fe9dc8bb7fe299ce42a4140af948e5",
+    "verify-ats.mjs": "f1ca88294efc534aa614db0a4c021fd55b0dc4ecee44570d44a1645b3d87bdd0",
+    "lib/is-main-module.mjs": "b5dc95fe973e6864089c75f94ce65a61c9fc71f151febf4085d915f25b261926",
+    "lib/ascii-fold.mjs": "c1a093e8722906c5030cc0571d9eb7cc96f65005a5df2446135c2255095a1e35"
+  },
+  "tests/board-keyword-scope.test.mjs": {
+    "tests/board-keyword-scope.test.mjs": "feca3ec1a9a1041bdb6b805727da592a1a3ff609a5f2f2e3819c3bd575edd204",
+    "lib/board-truncation.mjs": "f6882b34979412eb600ef4aea85ee4aca117f1867d1a4415345958084553cfd0"
+  },
   "tests/chromium-launch-error-ansi.test.mjs": {
     "tests/chromium-launch-error-ansi.test.mjs": "6984bcf71379d0f97dd7225f8d614ef9681cb09f7383ae2efbf3836cdc44a735",
     "lib/chromium-launch-error.mjs": "1dd1200c91029408a450363aa1598090918c095c0c66e5c9423572fd6c9baa64"
@@ -15,6 +25,10 @@
   "tests/context-budget-duplicate-sections.test.mjs": {
     "tests/context-budget-duplicate-sections.test.mjs": "b235d3df22feb2e3a7b7b1504b35e727420e0650950cccb22df8003b216df9c4",
     "lib/context-budget.mjs": "4698b68ea485f55a8e769fb479daa5a0495d3139a25120027f3851598bde29cb"
+  },
+  "tests/customization-coverage-check.test.mjs": {
+    "tests/customization-coverage-check.test.mjs": "92904a2693330c0bd5d5212c06b2c8341c835da6752a350b7ef3224db5ef13b7",
+    "docs/CUSTOMIZATION.md": "88953104ad81e6f513afce530d4738b905aee09dfdbf93c4b9507abddd05c4b3"
   },
   "tests/cv-experience-order-month-range.test.mjs": {
     "tests/cv-experience-order-month-range.test.mjs": "5c6598233af57c247e58ba64bf2c2564929a0253b65bc122ca3b9bcbe007049f",
@@ -29,9 +43,28 @@
     "tests/cv-visual-layout.test.mjs": "c9b81ebb54c109f790cc377ff593cd3ad3b0ed98b1ba547bfdabacae0bafe402",
     "tests/cv-visual/layout.mjs": "9063a9258559f27cb0c3581abb44afff4de83441d12baeacf19b36addadec25e"
   },
+  "tests/doctor-ready-clis.test.mjs": {
+    "tests/doctor-ready-clis.test.mjs": "78791c8000d2dfb3fc7589f95d1553e11b772e94d9148da7dc2317d08b7a373c",
+    "doctor.mjs": "265d6f6be727b878a6ac67113aad5f5654ec426153889b1b757b8598f15af920",
+    "docs/SCRIPTS.md": "5f0f0a620c10b8dcad623b5cab8308a2f9aac4b562c3f2c0f9b4a9f6b36acece"
+  },
   "tests/entry-response-cap-reuse.test.mjs": {
     "tests/entry-response-cap-reuse.test.mjs": "e6c20b6adecad4fe249da1dce75e68551b0fd2867541b29163e2c01cbda171a8",
     "lib/entry-response-cap.mjs": "cbe188b501eb6ea55b6394fbf84c5aed89c41085b4fc514d767a85611977ec73"
+  },
+  "tests/eval-evidence-score-label.test.mjs": {
+    "tests/eval-evidence-score-label.test.mjs": "8126f92ca9d59f76a01efaf4f765beacbc93bceef6d1c5b004f0ab1cdf079189",
+    "lib/eval-evidence.mjs": "1b86e620e852008f63acc838b77a36cc2ce03765d3864c74f9645922209e1013",
+    "lib/score-action.mjs": "340f882f8a9c8811a500115f3cd28f0d0c0d675ccd4bca63a2c438971ecac1a0",
+    "lib/tracker-addition.mjs": "3015a7bfa193c362a8913f7f2b4f843df4b396513a9203cb0df2396bd29b459f",
+    "lib/ascii-fold.mjs": "c1a093e8722906c5030cc0571d9eb7cc96f65005a5df2446135c2255095a1e35"
+  },
+  "tests/eval-tracker-score.test.mjs": {
+    "tests/eval-tracker-score.test.mjs": "5bf563f3f5e9b36eb7837df608ab773a82efd745805ca0d2814b5cfc1cec2348",
+    "lib/eval-evidence.mjs": "1b86e620e852008f63acc838b77a36cc2ce03765d3864c74f9645922209e1013",
+    "lib/score-action.mjs": "340f882f8a9c8811a500115f3cd28f0d0c0d675ccd4bca63a2c438971ecac1a0",
+    "lib/tracker-addition.mjs": "3015a7bfa193c362a8913f7f2b4f843df4b396513a9203cb0df2396bd29b459f",
+    "lib/ascii-fold.mjs": "c1a093e8722906c5030cc0571d9eb7cc96f65005a5df2446135c2255095a1e35"
   },
   "tests/failure-excerpt-crlf.test.mjs": {
     "tests/failure-excerpt-crlf.test.mjs": "3d51e54f7fb8ee78e40a29a7e317b960783e9980cb2745ceae899f36fcaa3a00",
@@ -49,9 +82,17 @@
     "tests/funnel-stages.test.mjs": "b00d7272370eea9327493c4acf6e6b0feb903f66097b6e17a7906f4bce4a8907",
     "funnel-stages.mjs": "512b3702e9d1cebfdaf961df226ad3f4b326c52bacfb1c236685ea79d49d7db4"
   },
+  "tests/ideas-mode.test.mjs": {
+    "tests/ideas-mode.test.mjs": "8b33f6885d036c5398ea4b5f60abd54eb462d2f23ea44ece948ad632df51c37f",
+    "modes/ideas.md": "6761b273fc522111d3b0b5d475c56f2dc89b5599d2e4d99baaf8b5df00b11fd4"
+  },
   "tests/jd-parse-markup.test.mjs": {
     "tests/jd-parse-markup.test.mjs": "f9b6031b204da1e453010cd52b457f70c6f24f2de2a4d778b096b771c8c9da5f",
     "lib/jd-parse.mjs": "36e22b5079bbb9171854e1baaf747d96c7773d87c35d99bd44e0b290beaf50dc"
+  },
+  "tests/js-lexer.test.mjs": {
+    "tests/js-lexer.test.mjs": "1c1843f0a7063c8b10246432b8fc574345c3dd81f99797731c0a7334a71c4a33",
+    "lib/js-lexer.mjs": "b97aab9f4076cebbb2f1bdc5698d222b56502a3fe05bfc21086d67a5f04f84a6"
   },
   "tests/jsonc-parse-block-comment-lines.test.mjs": {
     "tests/jsonc-parse-block-comment-lines.test.mjs": "ab1939aff3ce4b70d41ebd0a8ac2157d34c40e159c1162d91fe1e74500becbf6",
@@ -62,6 +103,36 @@
     "lib/latex-content.mjs": "d11f060558d498576b2c9a2e2552bd6b3079e784639d3c4b9773a04dc3a25d94",
     "lib/latex-escape.mjs": "0dfa525496e5eb0981f4e029f1d533af59128341cdf2d816984be5145808ce7a"
   },
+  "tests/latex-family-comments.test.mjs": {
+    "tests/latex-family-comments.test.mjs": "7cbd60adf2ce55a7322d81631d542fac3d6c235330c7b79d0224a3df054a2e0e",
+    "examples/latex-tex/tabularx-itemize.tex": "67615af2308a4a3cedc39506b3a04993e8d92cdba8fd2801287648d1b92b2e3b",
+    "lib/latex-content.mjs": "d11f060558d498576b2c9a2e2552bd6b3079e784639d3c4b9773a04dc3a25d94",
+    "lib/latex-escape.mjs": "0dfa525496e5eb0981f4e029f1d533af59128341cdf2d816984be5145808ce7a"
+  },
+  "tests/liveness-applications-closed-question.test.mjs": {
+    "tests/liveness-applications-closed-question.test.mjs": "1419efc4ea276a9b75de3cd32f5ff01fe8ef913825ccc77ce1b91019b6b8d1c8",
+    "liveness-core.mjs": "e2320d550cde4134411e8943edffcb8e44bb73f9368ae509742cfca03288c0ed",
+    "tracker-parse.mjs": "a8e76252a9a89d99b2218e84c6cd7dc202533703b3c3450683647d8681312ff6",
+    "tracker-aliases.json": "0b82ad1f0a11ca9f5ba552610ba8436629ce8288729d58ca6f7b89109eccafd5",
+    "lib/scan-history-columns.mjs": "a83f4cc68e57eda28654ee3eb07772cff530a5ddf946546afc5b21d20aa83053",
+    "lib/tsv-formula-escape.mjs": "40a0e1e65c8b64cdc7f50bb88642db17812f35c9f4f714a6ff0c0ee6e015a0cd"
+  },
+  "tests/liveness-eightfold-closed.test.mjs": {
+    "tests/liveness-eightfold-closed.test.mjs": "a56d446da60ae1374488f8c3f975013e018b13a449ee40312739eed4cd2c7d55",
+    "liveness-core.mjs": "e2320d550cde4134411e8943edffcb8e44bb73f9368ae509742cfca03288c0ed",
+    "tracker-parse.mjs": "a8e76252a9a89d99b2218e84c6cd7dc202533703b3c3450683647d8681312ff6",
+    "tracker-aliases.json": "0b82ad1f0a11ca9f5ba552610ba8436629ce8288729d58ca6f7b89109eccafd5",
+    "lib/scan-history-columns.mjs": "a83f4cc68e57eda28654ee3eb07772cff530a5ddf946546afc5b21d20aa83053",
+    "lib/tsv-formula-escape.mjs": "40a0e1e65c8b64cdc7f50bb88642db17812f35c9f4f714a6ff0c0ee6e015a0cd"
+  },
+  "tests/liveness-jobnotfound-url.test.mjs": {
+    "tests/liveness-jobnotfound-url.test.mjs": "e7b5ebac1ac7e736ba7f657ce3097f13e88240ed4057d90cb51e75c66d42dd32",
+    "liveness-core.mjs": "e2320d550cde4134411e8943edffcb8e44bb73f9368ae509742cfca03288c0ed",
+    "tracker-parse.mjs": "a8e76252a9a89d99b2218e84c6cd7dc202533703b3c3450683647d8681312ff6",
+    "tracker-aliases.json": "0b82ad1f0a11ca9f5ba552610ba8436629ce8288729d58ca6f7b89109eccafd5",
+    "lib/scan-history-columns.mjs": "a83f4cc68e57eda28654ee3eb07772cff530a5ddf946546afc5b21d20aa83053",
+    "lib/tsv-formula-escape.mjs": "40a0e1e65c8b64cdc7f50bb88642db17812f35c9f4f714a6ff0c0ee6e015a0cd"
+  },
   "tests/local-today-low-year.test.mjs": {
     "tests/local-today-low-year.test.mjs": "9e7218bf055779748f8d820c855522e23fa2db88ccf8137d48dc1acce5fffa64",
     "lib/local-today.mjs": "db3d2f7b6769b91fea78078860be4b4f055ebddd3e4887eb0cd9f564c2be8825"
@@ -69,6 +140,14 @@
   "tests/node-floor-prerelease.test.mjs": {
     "tests/node-floor-prerelease.test.mjs": "d562ab2b04daa163b576a5848574255cb8afd5ec23773935b3570f91dc5bba48",
     "lib/node-floor.mjs": "3b3f426ed64dee587e06acead492d5e766be121fa72b03ef35ff4064d43b039d"
+  },
+  "tests/output-names-real-date.test.mjs": {
+    "tests/output-names-real-date.test.mjs": "04a6bd0c932711211ff97bd55b44f73436b5091dc4751142b2d587a4230bddd8",
+    "lib/output-names.mjs": "b67320f1f699bc354376a92768064147e48775db6f0188a47ce73f3989a7feb2"
+  },
+  "tests/readme-shared-layer.test.mjs": {
+    "tests/readme-shared-layer.test.mjs": "9c4e4955fe2e175a740ca6aaa201f2f7d78406ff4ae2556867533055f4393b8f",
+    "README.md": "9e503b8f7a5497bcd5ce075e531cb2ec4dc37fd9b02d3f19dc6ad0ebcf9bffcd"
   },
   "tests/redact-key.test.mjs": {
     "tests/redact-key.test.mjs": "0f627a9f9f7ec91d194a4654d7556d9a42ad27944643aabed21f13ad6251e0ed",
@@ -97,6 +176,17 @@
     "lib/tracker-addition.mjs": "3015a7bfa193c362a8913f7f2b4f843df4b396513a9203cb0df2396bd29b459f",
     "lib/ascii-fold.mjs": "c1a093e8722906c5030cc0571d9eb7cc96f65005a5df2446135c2255095a1e35"
   },
+  "tests/tracker-parse-score.test.mjs": {
+    "tests/tracker-parse-score.test.mjs": "63a65ed963b6d57f825e59c5794cbc4951fdcae13c321173efb7dbe0b738d34f",
+    "tracker-parse.mjs": "a8e76252a9a89d99b2218e84c6cd7dc202533703b3c3450683647d8681312ff6",
+    "tracker-aliases.json": "0b82ad1f0a11ca9f5ba552610ba8436629ce8288729d58ca6f7b89109eccafd5"
+  },
+  "tests/verify-ats-entity-keywords.test.mjs": {
+    "tests/verify-ats-entity-keywords.test.mjs": "663261e343dfe9f58a8ad31ede59cca59dc3591076615a345cf5759824411a21",
+    "verify-ats.mjs": "f1ca88294efc534aa614db0a4c021fd55b0dc4ecee44570d44a1645b3d87bdd0",
+    "lib/is-main-module.mjs": "b5dc95fe973e6864089c75f94ce65a61c9fc71f151febf4085d915f25b261926",
+    "lib/ascii-fold.mjs": "c1a093e8722906c5030cc0571d9eb7cc96f65005a5df2446135c2255095a1e35"
+  },
   "tests/workplace-policy-state-code.test.mjs": {
     "tests/workplace-policy-state-code.test.mjs": "9a277da667dd87517e46106e0ac0ae4b09ce7b73831aeda6f7f82f1755d9ba56",
     "providers/_country.mjs": "7f8336c2e211512a9dbbb466a495af14fdab463c58a1c8997cd02f28ef137611"
@@ -104,5 +194,9 @@
   "tests/workplace-policy.test.mjs": {
     "tests/workplace-policy.test.mjs": "a174c9ceea79694c33ea201433574c97cfff794b7b6fa3d600171ed38e697770",
     "providers/_country.mjs": "7f8336c2e211512a9dbbb466a495af14fdab463c58a1c8997cd02f28ef137611"
+  },
+  "tests/writer-timeout.test.mjs": {
+    "tests/writer-timeout.test.mjs": "3ebf9533fa785032e658f5728c3825125aed63a1a6edcaaea0bbf028a878a87c",
+    "tests/helpers/writer-timeout.mjs": "b5cfd974c64168161a06951ccce81eb81241436622b7add21794e894b0507204"
   }
 }
