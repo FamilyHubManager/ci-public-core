@@ -17,6 +17,10 @@ def stage(root, plan, index, count, out):
             if (not re.fullmatch(r'[\w./-]+', name) or 'plugin' in name.lower()
                     or any(p in ('', '.', '..', '.git') for p in name.split('/'))):
                 raise ValueError('Bad source')
+            if 'node_modules' in name.split('/'):
+                if (name.split('/').count('node_modules') != 1 or
+                        not name.startswith(('node_modules/js-yaml/', 'node_modules/dotenv/', 'node_modules/undici/'))):
+                    raise ValueError('Unapproved package')
             src = root / name
             if src.resolve() != src or not src.is_file():
                 raise ValueError('Missing source')

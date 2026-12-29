@@ -19,10 +19,16 @@ jobs:
       - name: Verify public identities and ancestry anonymously
         run: |
           python3 - <<'PY'
-          import json, urllib.request
+          import json, time, urllib.error, urllib.request
           def get(path):
-              with urllib.request.urlopen("https://api.github.com/repos/" + path, timeout=20) as response:
-                  return json.load(response)
+              for attempt in range(3):
+                  try:
+                      with urllib.request.urlopen("https://api.github.com/repos/" + path, timeout=20) as response:
+                          return json.load(response)
+                  except urllib.error.HTTPError as error:
+                      if attempt == 2 or error.code not in (502, 503, 504):
+                          raise
+                      time.sleep(2 ** attempt)
           source = "career-ops-hq/career-ops"
           revision = "22a615dd3907d924bbb2995dbe76f64056a73f2e"
           for name in (source, "FamilyHubManager/ci-public-core"):
@@ -49,6 +55,7 @@ jobs:
           cd toolkit
           /usr/bin/python3 -B -m unittest discover -s career-ops
           /usr/bin/python3 -B -m unittest discover -s containers
+          /usr/bin/python3 -B -m unittest discover -s replay
   suite:
     name: Replay ${{ matrix.node }} shard ${{ matrix.shard }}/8
     needs: policy
@@ -85,6 +92,8 @@ jobs:
           MAJOR: ${{ matrix.node }}
         run: |
           set -euo pipefail
+          cp toolkit/career-ops/package-lock.json upstream/package-lock.json
+          npm ci --prefix upstream --ignore-scripts --no-fund --no-audit
           python3 -I toolkit/replay/stage.py "$PART" 8
           case "$MAJOR" in
             22) image=node:22-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e ;;
