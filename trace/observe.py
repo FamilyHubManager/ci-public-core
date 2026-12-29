@@ -9,6 +9,17 @@ import sys
 import tempfile
 
 
+def safe(path):
+    if not re.fullmatch(r'[\w./@+-]+', path) or 'plugin' in path.lower():
+        return False
+    if any(v in ('', '.', '..', '.git') for v in path.split('/')):
+        return False
+    if 'node_modules' in path.split('/'):
+        return path.split('/').count('node_modules') == 1 and path.startswith(('node_modules/js-yaml/', 'node_modules/dotenv/',
+                                'node_modules/undici/', 'node_modules/@google/generative-ai/'))
+    return True
+
+
 def dependencies(lines):
     found = set()
     for line in lines:
@@ -18,15 +29,13 @@ def dependencies(lines):
             return None
         # strace -yy resolves successful file descriptors even after chdir.
         for path in re.findall(r'</app/([^>]+)>', line):
-            if not re.fullmatch(r'[\w./@+-]+', path) or 'plugin' in path.lower() or path.startswith('.git/'):
-                return None
-            if 'node_modules/' in path:
+            if not safe(path):
                 return None
             if Path(path).is_file():
                 found.add(path)
         if 'ENOENT' in line:
             for path in re.findall(r'"/app/([^"]+)"', line):
-                if not re.fullmatch(r'[\w./@+-]+', path) or 'plugin' in path.lower():
+                if not safe(path):
                     return None
                 if Path(path).exists():
                     return None
