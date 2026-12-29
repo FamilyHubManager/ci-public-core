@@ -20,3 +20,14 @@ class PublicInputs(unittest.TestCase):
             counts = []
             self.assertIsNone(dependencies(['openat() = 3</app/' + path + '>'], counts.append))
             self.assertEqual(counts, ['restricted dependency ' + category])
+
+    def test_absence_proves_the_first_missing_component_only(self):
+        from observe import absence
+        from unittest.mock import patch
+        from pathlib import Path
+        with patch.object(Path, 'lstat', side_effect=[object(), FileNotFoundError()]), patch.object(Path, 'is_symlink', return_value=False):
+            self.assertEqual(absence('lib/node_modules/js-yaml/package.json'), '!lib/node_modules')
+        for path in ['../bad', 'node_modules/js-yaml/node_modules/x', 'lib/plugin/a', '/app/path']:
+            self.assertIsNone(absence(path))
+        with patch.object(Path, 'lstat', return_value=object()), patch.object(Path, 'is_symlink', return_value=True):
+            self.assertIsNone(absence('lib/a'))
