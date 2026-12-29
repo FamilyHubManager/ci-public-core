@@ -10,15 +10,42 @@ import sys
 import tempfile
 
 
-def safe(path):
+def ordinary(path):
     if not re.fullmatch(r'[\w./@+-]+', path) or 'plugin' in path.lower():
         return False
     if any(v in ('', '.', '..', '.git') for v in path.split('/')):
+        return False
+    return True
+
+
+def safe(path):
+    if not ordinary(path):
         return False
     if 'node_modules' in path.split('/'):
         return path.split('/').count('node_modules') == 1 and path.startswith(('node_modules/js-yaml/', 'node_modules/dotenv/',
                                 'node_modules/undici/', 'node_modules/@google/generative-ai/'))
     return True
+
+
+def absence(path):
+    # Node walks up from the importing file. An absent package directory
+    # excludes every descendant. Never turn this into a positive file read.
+    if not ordinary(path):
+        return None
+    parts = path.split('/')
+    if 'node_modules' in parts and parts.count('node_modules') != 1:
+        return None
+    for i in range(len(parts)):
+        candidate = '/'.join(parts[:i + 1])
+        try:
+            Path(candidate).lstat()
+        except FileNotFoundError:
+            if safe(candidate) or parts[i] == 'node_modules':
+                return '!' + candidate
+            return None
+        if Path(candidate).is_symlink():
+            return None
+    return None
 
 
 def category(path):
@@ -44,11 +71,10 @@ def dependencies(lines, reject=lambda reason: None):
                 found.add(path)
         if 'ENOENT' in line:
             for path in re.findall(r'"/app/([^"]+)"', line):
-                if not safe(path):
+                missing = absence(path)
+                if not missing:
                     return reject('restricted absence ' + category(path))
-                if Path(path).exists():
-                    return reject('unstable absence')
-                found.add('!' + path)
+                found.add(missing)
     return sorted(found)
 
 
@@ -62,7 +88,7 @@ def observe(test):
         try:
             p = subprocess.run(['timeout','35','strace','-qq','-f','-yy','-s','512',
                 '-e','trace=%file,getdents64','-o',str(log),'node','--test',
-                '--test-reporter=tap','--test-concurrency=1',test],
+                '--test-reporter=tap','--experimental-test-isolation=none',test],
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=45,
                 env={**os.environ,'TMPDIR':tmp,'CAREER_OPS_TEST_DATA_ROOT':str(sandbox)})
             if p.returncode:
