@@ -8,7 +8,7 @@ class PublicInputs(unittest.TestCase):
             self.assertTrue(safe('node_modules/' + name + '/package.json'))
         for path in ['node_modules/other/index.js', 'node_modules/js-yaml/../other',
                      'node_modules/js-yaml/plugin.js', '.git/config', '/etc/hosts',
-                     'tests/../test.mjs', 'nested/node_modules/dotenv/main.js']:
+                     'tests/../test.mjs', 'nested/node_modules/dotenv/main.js', 'node_modules/js-yaml/node_modules/other/index.js']:
             self.assertFalse(safe(path), path)
 
     def test_directory_and_plugin_reads_remain_ineligible(self):

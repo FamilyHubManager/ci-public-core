@@ -15,7 +15,7 @@ def safe(path):
     if any(v in ('', '.', '..', '.git') for v in path.split('/')):
         return False
     if 'node_modules' in path.split('/'):
-        return path.startswith(('node_modules/js-yaml/', 'node_modules/dotenv/',
+        return path.split('/').count('node_modules') == 1 and path.startswith(('node_modules/js-yaml/', 'node_modules/dotenv/',
                                 'node_modules/undici/', 'node_modules/@google/generative-ai/'))
     return True
 
