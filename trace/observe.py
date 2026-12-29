@@ -86,7 +86,7 @@ def observe(test):
         sandbox = Path(tmp, 'career-ops-test-data-observer')
         sandbox.mkdir()
         try:
-            p = subprocess.run(['timeout','35','strace','-qq','-f','-yy','-s','512',
+            p = subprocess.run(['timeout','35','strace','--seccomp-bpf','-qq','-f','-yy','-s','512',
                 '-e','trace=%file,getdents64','-o',str(log),'node','--test',
                 '--test-reporter=tap','--experimental-test-isolation=none',test],
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=45,
@@ -124,6 +124,8 @@ if __name__ == '__main__':
     i, n = map(int,sys.argv[1:])
     suites = sorted(str(p) for p in Path('tests').rglob('*.test.mjs')
                     if re.fullmatch(r'tests/[\w/-]+\.test\.mjs',str(p)) and 'plugin' not in str(p).lower())
+    # Spread large suites across workers and start them first.
+    suites.sort(key=lambda name: -Path(name).stat().st_size)
     with ThreadPoolExecutor(3) as pool:
         rows = list(pool.map(observe, suites[i::n]))
     results = [row for row in rows if isinstance(row, list)]
