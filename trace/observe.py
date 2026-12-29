@@ -1,5 +1,6 @@
 """Observe a pinned public snapshot only. Never publish test output or trace contents."""
 from concurrent.futures import ThreadPoolExecutor
+from collections import Counter
 from pathlib import Path
 import json
 import os
@@ -20,25 +21,33 @@ def safe(path):
     return True
 
 
-def dependencies(lines):
+def category(path):
+    if 'plugin' in path.lower():
+        return 'plugin'
+    if 'node_modules' in path.split('/'):
+        return 'package'
+    return 'other'
+
+
+def dependencies(lines, reject=lambda reason: None):
     found = set()
     for line in lines:
         if '/app' not in line:
             continue
         if 'getdents64(' in line and '</app' in line:
-            return None
+            return reject('directory read')
         # strace -yy resolves successful file descriptors even after chdir.
         for path in re.findall(r'</app/([^>]+)>', line):
             if not safe(path):
-                return None
+                return reject('restricted dependency ' + category(path))
             if Path(path).is_file():
                 found.add(path)
         if 'ENOENT' in line:
             for path in re.findall(r'"/app/([^"]+)"', line):
                 if not safe(path):
-                    return None
+                    return reject('restricted absence ' + category(path))
                 if Path(path).exists():
-                    return None
+                    return reject('unstable absence')
                 found.add('!' + path)
     return sorted(found)
 
@@ -56,15 +65,20 @@ def observe(test):
                 '--test-reporter=tap','--test-concurrency=1',test],
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=45,
                 env={**os.environ,'TMPDIR':tmp,'CAREER_OPS_TEST_DATA_ROOT':str(sandbox)})
-            if p.returncode or log.stat().st_size > 32*1024*1024:
-                return None
+            if p.returncode:
+                return 'timeout' if p.returncode == 124 else 'execution'
+            if log.stat().st_size > 32*1024*1024:
+                return 'size'
             if not re.search(rb'^# pass [1-9]\d*$',p.stdout,re.M) or any(
                 p.stdout.count(b'# '+key+b' 0\n') != 1 for key in (b'skipped',b'todo',b'fail',b'cancelled')):
-                return None
+                return 'TAP'
             if any(mark in p.stdout for mark in ('⚠'.encode(),'❌'.encode(),b'# SKIP',b'# TODO')):
-                return None
+                return 'reported issue'
             with log.open(errors='replace') as lines:
-                inputs = dependencies(lines)
+                reasons = []
+                inputs = dependencies(lines, reasons.append)
+            if reasons:
+                return reasons[0]
             if inputs and test in inputs:
                 if 'tests/helpers.mjs' in inputs:
                     replay = subprocess.run(['timeout','35','node','--test','--test-reporter=tap',test],
@@ -72,12 +86,12 @@ def observe(test):
                         env={**os.environ,'TMPDIR':tmp})
                     if replay.returncode or any(mark in replay.stdout for mark in
                         ('⚠'.encode(),'❌'.encode(),b'# SKIP',b'# TODO')):
-                        return None
+                        return 'replay execution'
                     if not re.search(rb'^# pass [1-9]\d*$',replay.stdout,re.M):
-                        return None
+                        return 'replay TAP'
                 return [test, inputs]
         except (OSError,subprocess.TimeoutExpired):
-            return None
+            return 'timeout or IO'
 
 
 if __name__ == '__main__':
@@ -85,7 +99,10 @@ if __name__ == '__main__':
     suites = sorted(str(p) for p in Path('tests').rglob('*.test.mjs')
                     if re.fullmatch(r'tests/[\w/-]+\.test\.mjs',str(p)) and 'plugin' not in str(p).lower())
     with ThreadPoolExecutor(3) as pool:
-        results = [r for r in pool.map(observe,suites[i::n]) if r]
+        rows = list(pool.map(observe, suites[i::n]))
+    results = [row for row in rows if isinstance(row, list)]
+    counts = Counter(row or 'missing source' for row in rows if not isinstance(row, list))
+    print('EXCLUDED', os.getuid(), json.dumps(counts, sort_keys=True))
     if not results:
         raise SystemExit('No supported tests')
     for row in results:

@@ -14,3 +14,9 @@ class PublicInputs(unittest.TestCase):
     def test_directory_and_plugin_reads_remain_ineligible(self):
         self.assertIsNone(dependencies(['getdents64(3</app/lib>, ... )']))
         self.assertIsNone(dependencies(['openat() = 3</app/plugins/test>']))
+
+    def test_only_fixed_categories_for_excluded_paths(self):
+        for path, category in [('plugins/one','plugin'), ('node_modules/other/index.js','package'), ('a b','other')]:
+            counts = []
+            self.assertIsNone(dependencies(['openat() = 3</app/' + path + '>'], counts.append))
+            self.assertEqual(counts, ['restricted dependency ' + category])
