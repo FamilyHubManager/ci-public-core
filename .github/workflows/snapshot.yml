@@ -102,14 +102,14 @@ jobs:
             24) image=node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f ;;
             *) exit 2 ;;
           esac
-          docker pull "$image"
+          docker build --build-arg "BASE=$image" -t upstream-snapshot - < toolkit/snapshot/Dockerfile
           pids=()
           for uid in 0 1000 1990; do
             docker run --init --rm --user "$uid:$uid" --read-only --network none --cap-drop ALL \
-              --security-opt=no-new-privileges --tmpfs /tmp:rw,size=1g,mode=1777 -e HOME=/tmp \
+              --security-opt=no-new-privileges --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g,mode=1777 -e HOME=/tmp \
               -v "$PWD/upstream:/app:ro" -v "$PWD/suites.json:/suites.json:ro" \
               -v "$PWD/toolkit/snapshot:/runner:ro" \
-              "$image" node /runner/run.mjs > "$uid.out" &
+              upstream-snapshot node /runner/run.mjs > "$uid.out" &
             pids+=("$!")
           done
           rc=0
