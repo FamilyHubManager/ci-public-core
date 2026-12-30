@@ -1,0 +1,118 @@
+name: Public snapshot checks
+on:
+  pull_request:
+    paths: ['.github/workflows/snapshot.yml', 'snapshot/**', 'replay/plan.json', 'career-ops/package-lock.json']
+  push:
+    branches: [main]
+    paths: ['.github/workflows/snapshot.yml', 'snapshot/**', 'replay/plan.json', 'career-ops/package-lock.json']
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: public-snapshot-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  policy:
+    if: github.event.repository.private == false && github.event.repository.visibility == 'public' && github.repository == 'FamilyHubManager/ci-public-core'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify public identities and ancestry anonymously
+        run: |
+          python3 - <<'PY'
+          import json, time, urllib.error, urllib.request
+          def get(path):
+              for attempt in range(3):
+                  try:
+                      with urllib.request.urlopen("https://api.github.com/repos/" + path, timeout=20) as response:
+                          return json.load(response)
+                  except urllib.error.HTTPError as error:
+                      if attempt == 2 or error.code not in (502, 503, 504):
+                          raise
+                      time.sleep(2 ** attempt)
+          source = "career-ops-hq/career-ops"
+          revision = "22a615dd3907d924bbb2995dbe76f64056a73f2e"
+          for name in (source, "FamilyHubManager/ci-public-core"):
+              repo = get(name)
+              if (repo["private"] is not False or repo["visibility"] != "public" or
+                      repo["full_name"] != name or repo["default_branch"] != "main"):
+                  raise SystemExit("Unexpected public project")
+          diff = get(source + "/compare/" + revision + "...main?per_page=1")
+          if (diff["status"] not in ("ahead", "identical") or diff["behind_by"] != 0
+                  or diff["merge_base_commit"]["sha"] != revision):
+              raise SystemExit("Release is outside public main history")
+          PY
+      - name: Test release policy and lock
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_NOSYSTEM: '1'
+        run: |
+          set -euo pipefail
+          git init -q toolkit
+          git -C toolkit -c credential.helper= fetch --no-tags --depth=1 https://github.com/FamilyHubManager/ci-public-core.git "$GITHUB_SHA"
+          git -C toolkit checkout --detach FETCH_HEAD
+          test "$(git -C toolkit rev-parse HEAD)" = "$GITHUB_SHA"
+          cd toolkit
+          /usr/bin/python3 -B -m unittest discover -s career-ops
+          /usr/bin/python3 -B -m unittest discover -s containers
+          /usr/bin/python3 -B -m unittest discover -s snapshot
+  suite:
+    name: Snapshot ${{ matrix.node }} shard ${{ matrix.shard }}/9
+    needs: policy
+    if: github.event.repository.private == false && github.event.repository.visibility == 'public' && github.repository == 'FamilyHubManager/ci-public-core'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+    env:
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_GLOBAL: /dev/null
+      GIT_CONFIG_NOSYSTEM: '1'
+    steps:
+      - name: Fetch immutable public source and dependency lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          revision=22a615dd3907d924bbb2995dbe76f64056a73f2e
+          git init -q upstream
+          git -C upstream -c credential.helper= fetch --no-tags --depth=1 https://github.com/career-ops-hq/career-ops.git "$revision"
+          git -C upstream checkout --detach FETCH_HEAD
+          test "$(git -C upstream rev-parse HEAD)" = "$revision"
+          test "$(git -C upstream rev-parse 'HEAD^{tree}')" = a50003e49c835c217508ebf36693bdbb1e224f0b
+          git init -q toolkit
+          git -C toolkit -c credential.helper= fetch --no-tags --depth=1 https://github.com/FamilyHubManager/ci-public-core.git "$GITHUB_SHA"
+          git -C toolkit checkout --detach FETCH_HEAD
+          test "$(git -C toolkit rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Check the public release snapshot without network access
+        env:
+          PART: ${{ matrix.shard }}
+          MAJOR: ${{ matrix.node }}
+        run: |
+          set -euo pipefail
+          cp toolkit/career-ops/package-lock.json upstream/package-lock.json
+          npm ci --prefix upstream --ignore-scripts --no-fund --no-audit
+          python3 -I toolkit/snapshot/partition.py "$PART" 9
+          node --check toolkit/snapshot/run.mjs
+          node --test toolkit/snapshot/test.mjs
+          case "$MAJOR" in
+            22) image=node:22-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e ;;
+            24) image=node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f ;;
+            *) exit 2 ;;
+          esac
+          docker build --build-arg "BASE=$image" -t upstream-snapshot - < toolkit/snapshot/Dockerfile
+          pids=()
+          for uid in 0 1000 1990; do
+            docker run --init --rm --user "$uid:$uid" --read-only --network none --cap-drop ALL \
+              --security-opt=no-new-privileges --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g,mode=1777 -e HOME=/tmp \
+              -v "$PWD/upstream:/app:ro" -v "$PWD/suites.json:/suites.json:ro" \
+              -v "$PWD/toolkit/snapshot:/runner:ro" \
+              upstream-snapshot node /runner/run.mjs > "$uid.out" &
+            pids+=("$!")
+          done
+          rc=0
+          for pid in "${pids[@]}"; do wait "$pid" || rc=1; done
+          cat 0.out 1000.out 1990.out
+          exit "$rc"
