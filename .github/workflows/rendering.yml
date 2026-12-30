@@ -19,10 +19,16 @@ jobs:
       - name: Verify public identities and ancestry anonymously
         run: |
           python3 - <<'PY'
-          import json, urllib.request
+          import json, time, urllib.error, urllib.request
           def get(path):
-              with urllib.request.urlopen("https://api.github.com/repos/" + path, timeout=20) as response:
-                  return json.load(response)
+              for attempt in range(3):
+                  try:
+                      with urllib.request.urlopen("https://api.github.com/repos/" + path, timeout=20) as response:
+                          return json.load(response)
+                  except urllib.error.HTTPError as error:
+                      if attempt == 2 or error.code not in (502, 503, 504):
+                          raise
+                      time.sleep(2 ** attempt)
           source = "career-ops-hq/career-ops"
           revision = "22a615dd3907d924bbb2995dbe76f64056a73f2e"
           for name in (source, "FamilyHubManager/ci-public-core"):
@@ -46,7 +52,7 @@ jobs:
       GIT_CONFIG_GLOBAL: /dev/null
       GIT_CONFIG_NOSYSTEM: '1'
     steps:
-      - name: Fetch the immutable public source and run tool-dependent suites
+      - name: Fetch the immutable public source
         shell: bash
         run: |
           set -euo pipefail
@@ -58,7 +64,23 @@ jobs:
           test "$(git -C upstream rev-parse 'HEAD^{tree}')" = a50003e49c835c217508ebf36693bdbb1e224f0b
           curl --fail --silent --show-error --retry 3 https://raw.githubusercontent.com/FamilyHubManager/ci-public-core/66c87ec5c54f3453967cb2890d1a23c16d312c4d/career-ops/package-lock.json -o upstream/package-lock.json
           echo "9145ff6ec2567a145035e7c81bde48210b74ab52550d9f748229af3791959475  upstream/package-lock.json" | sha256sum -c -
-          docker build --platform linux/amd64 --tag release-tools upstream/tests/cv-visual
+      - name: Cache pinned browser and document layers
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: .cache/render
+          key: public-render-amd64-v1-${{ hashFiles('upstream/tests/cv-visual/Dockerfile') }}
+      - name: Build public tool image and run tool-dependent suites
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker buildx create --use
+          if [[ -s .cache/render/index.json ]]; then
+            cache=--cache-from=type=local,src=.cache/render
+          else
+            cache=--cache-to=type=local,dest=.cache/render,mode=max
+          fi
+          docker buildx build --load --platform linux/amd64 "$cache" --tag release-tools upstream/tests/cv-visual
+          test -s .cache/render/index.json
           docker run --rm --init --shm-size=1g --platform linux/amd64 \
             --volume "$PWD/upstream:/work" --volume /work/node_modules \
             --env CAREER_OPS_REQUIRE_BROWSER=1 --env CAREER_OPS_REQUIRE_LATEX=1 \
