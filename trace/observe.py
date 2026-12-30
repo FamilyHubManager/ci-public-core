@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
 from pathlib import Path
+import hashlib
 import json
 import os
 import re
@@ -56,16 +57,24 @@ def category(path):
     return 'other'
 
 
-def dependencies(lines, reject=lambda reason: None):
+# These files belong to the pinned upstream framework. Never follow
+# extension directories or allow a wildcard for framework paths.
+FRAMEWORK = frozenset('plugins/_' + name + '.mjs' for name in ('engine', 'net', 'lock', 'registry'))
+
+
+def dependencies(lines, reject=lambda reason: None, *, candidates=False):
     found = set()
     for line in lines:
         if '/app' not in line:
             continue
         if 'getdents64(' in line and '</app' in line:
-            return reject('directory read')
+            directory = re.search(r'getdents64\(\d+</app/([^>]+)>', line)
+            if not candidates or not directory or not safe(directory[1]):
+                return reject('directory read')
+            found.add('dir:' + directory[1])
         # strace -yy resolves successful file descriptors even after chdir.
         for path in re.findall(r'</app/([^>]+)>', line):
-            if not safe(path):
+            if not safe(path) and not (candidates and path in FRAMEWORK):
                 return reject('restricted dependency ' + category(path))
             if Path(path).is_file():
                 found.add(path)
@@ -102,7 +111,7 @@ def observe(test):
                 return 'reported issue'
             with log.open(errors='replace') as lines:
                 reasons = []
-                inputs = dependencies(lines, reasons.append)
+                inputs = dependencies(lines, reasons.append, candidates=True)
             if reasons:
                 return reasons[0]
             if inputs and test in inputs:
@@ -131,7 +140,11 @@ if __name__ == '__main__':
     results = [row for row in rows if isinstance(row, list)]
     counts = Counter(row or 'missing source' for row in rows if not isinstance(row, list))
     print('EXCLUDED', os.getuid(), json.dumps(counts, sort_keys=True))
+    for test, row in zip(suites[i::n], rows):
+        if not isinstance(row, list):
+            print('REASON', os.getuid(), hashlib.sha256(test.encode()).hexdigest(), row or 'missing source')
     if not results:
         raise SystemExit('No supported tests')
     for row in results:
-        print('OBSERVED',os.getuid(),json.dumps(row,separators=(',',':')))
+        kind = 'CANDIDATE' if any(x in FRAMEWORK or x.startswith('dir:') for x in row[1]) else 'OBSERVED'
+        print(kind, os.getuid(), json.dumps(row,separators=(',',':')))
