@@ -53,6 +53,7 @@ jobs:
           git -C toolkit checkout --detach FETCH_HEAD
           test "$(git -C toolkit rev-parse HEAD)" = "$GITHUB_SHA"
           cd toolkit
+          test -s supplement/Dockerfile
           /usr/bin/python3 -B -m unittest discover -s career-ops
           /usr/bin/python3 -B -m unittest discover -s containers
           /usr/bin/python3 -B -m unittest discover -s snapshot
@@ -114,7 +115,7 @@ jobs:
             cache+=(--cache-from type=local,src=.cache/render)
           fi
           docker buildx build --load --platform linux/amd64 "${cache[@]}" -t release-tools upstream/tests/cv-visual
-          docker build --build-arg "BASE=$image" -t upstream-supplement - < toolkit/supplement/Dockerfile
+          docker build --builder default --build-arg "BASE=$image" -t upstream-supplement - < toolkit/supplement/Dockerfile
           pids=()
           for uid in 0 1000 1990; do
             docker run --init --rm --user "$uid:$uid" --read-only --network none --cap-drop ALL \
