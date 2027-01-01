@@ -58,12 +58,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [2, 3, 4, 5, 6, 7, 8]
+        shard: [2, 3, 5, 6, 7, 8]
         identity: [all]
         include:
           - {shard: 1, identity: '0'}
           - {shard: 1, identity: '1000'}
           - {shard: 1, identity: '1990'}
+          - {shard: 4, identity: '0'}
+          - {shard: 4, identity: '1000'}
+          - {shard: 4, identity: '1990'}
     env:
       GIT_TERMINAL_PROMPT: '0'
       GIT_CONFIG_GLOBAL: /dev/null

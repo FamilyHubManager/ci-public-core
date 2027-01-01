@@ -6,8 +6,8 @@ set -euo pipefail
 printf 'node_modules\n' > Dockerfile.dockerignore
 docker build --build-arg "SHARD=$1" --file Dockerfile --tag release-tests upstream
 case "$1/$2" in
-  1/0|1/1000|1/1990) users=("$2"); workers=4 ;;
-  [2-8]/all) users=(0 1000 1990); workers=2 ;;
+  [14]/0|[14]/1000|[14]/1990) users=("$2"); workers=4 ;;
+  [235678]/all) users=(0 1000 1990); workers=2 ;;
   *) exit 2 ;;
 esac
 pids=()
