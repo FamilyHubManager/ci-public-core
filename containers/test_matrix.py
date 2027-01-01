@@ -18,14 +18,22 @@ class Matrix(unittest.TestCase):
             self.assertIn("repository.visibility == 'public'", job['if'])
         self.assertEqual(cfg['jobs']['suite']['needs'], 'policy')
         matrix = cfg['jobs']['suite']['strategy']['matrix']
-        self.assertEqual(matrix['shard'], list(range(2, 9)))
+        self.assertEqual(matrix['shard'], [2, 3, 5, 6, 7, 8])
         self.assertEqual(matrix['identity'], ['all'])
-        self.assertEqual(matrix['include'], [dict(shard=1, identity=u) for u in ['0', '1000', '1990']])
+        users = ['0', '1000', '1990']
+        self.assertEqual(matrix['include'], [
+            dict(shard=n, identity=u) for n in (1, 4) for u in users
+        ])
+        pairs = [(n, u) for n in matrix['shard'] for u in users]
+        pairs.extend((row['shard'], row['identity']) for row in matrix['include'])
+        self.assertCountEqual(pairs, [(n, u) for n in range(1, 9) for u in users])
         self.assertEqual(text.count('22a615dd3907d924bbb2995dbe76f64056a73f2e'), 2)
         self.assertIn('a50003e49c835c217508ebf36693bdbb1e224f0b', text)
         script = (root / 'containers/run.sh').read_text()
         for word in ('secrets.', 'github.token', 'inputs.', 'upload-artifact', 'docker push', '--privileged', '--volume'):
             self.assertNotIn(word, text + script)
+        self.assertIn('[14]/0|[14]/1000|[14]/1990)', script)
+        self.assertIn('[235678]/all)', script)
         self.assertIn('users=(0 1000 1990)', script)
         self.assertIn('wait "$pid" || rc=1', script)
         self.assertIn('--shard "$1/8"', script)
